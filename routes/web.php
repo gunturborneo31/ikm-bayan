@@ -38,10 +38,7 @@ Route::view('/remake', 'home');
 
 Route::get('/login', function () {
     if (session()->has('user_id')) {
-        $role = session('keterangan', 'admin');
-        $tahun = date('Y');
-
-        return redirect("/rekapTotal?jenkel=1&usia=1&pekerjaan=1&pendidikan=1&Tahun={$tahun}&keterangan=" . urlencode($role));
+        return redirect('/laporan-ikm');
     }
 
     return view('login');
@@ -50,15 +47,18 @@ Route::get('/login', function () {
 Route::post('/login', [DashboardController::class, 'store'])->name('login.store');
 Route::post('/logout', [DashboardController::class, 'logout'])->name('logout');
 
-// Survei publik PPM: desa -> program -> rincian -> perusahaan -> identitas -> kuesioner
+// Survei publik IKM PPM (kuesioner v2): A1-A8 -> B1-B9 -> C1
 Route::get('/skm', [PpmSurveyController::class, 'show']);
 Route::post('/skm', [PpmSurveyController::class, 'store'])->name('skm.store');
 Route::get('/skm/selesai', [PpmSurveyController::class, 'selesai'])->name('skm.selesai');
 Route::get('/skm/baru', [PpmSurveyController::class, 'baru'])->name('skm.baru');
 
 Route::get('/terimakasih', function () {
+    $responden = session(PpmSurveyController::SESSION_KEY);
+
     return view('terimakasih', [
-        'responden' => session(PpmSurveyController::SESSION_KEY),
+        'responden' => $responden,
+        'lainnya' => PpmSurveyController::perusahaanBelumDiisi($responden),
     ]);
 });
 
@@ -66,7 +66,7 @@ Route::get('/terimakasih', function () {
 //     return view('word');
 // });
 
-// Laporan SKM PPM (.docx), mengikuti filter Tahun + Pilar + Perusahaan. Hanya untuk admin.
+// Laporan SKM PPM (.docx), mengikuti filter Tahun + Perusahaan. Hanya untuk admin.
 Route::middleware('admin.session')->group(function () {
     Route::get('export', [\App\Http\Controllers\LaporanSkmController::class, 'download'])->name('export');
     Route::get('/exports', function () {
@@ -92,11 +92,20 @@ Route::middleware('admin.session')->group(function () {
 
     Route::get('/rekap-ppm', [RekapPpmController::class, 'index'])->name('rekap-ppm');
 
+    // Kuesioner IKM v2: laporan (+ ekspor Excel/PDF) dan daftar kuesioner
+    Route::get('/laporan-ikm', [\App\Http\Controllers\LaporanIkmController::class, 'index'])->name('laporan-ikm');
+    Route::get('/laporan-ikm/excel', [\App\Http\Controllers\LaporanIkmController::class, 'excel'])->name('laporan-ikm.excel');
+    Route::get('/laporan-ikm/pdf', [\App\Http\Controllers\LaporanIkmController::class, 'pdf'])->name('laporan-ikm.pdf');
+    Route::get('/kuesioner', [\App\Http\Controllers\KuesionerController::class, 'index'])->name('kuesioner.index');
+    Route::get('/kuesioner/{id}', [\App\Http\Controllers\KuesionerController::class, 'show'])->whereNumber('id')->name('kuesioner.show');
+    Route::delete('/kuesioner/{id}', [\App\Http\Controllers\KuesionerController::class, 'destroy'])->whereNumber('id')
+        ->middleware('admin.role')->name('kuesioner.destroy');
+
     // Halaman lama "Sub Pelayanan" (tabel bagian_layanan/sub_jenis) sudah tidak dipakai survei.
     // Master data yang dipakai survei & laporan diatur di /master-ppm.
     Route::redirect('/sub-jenis', '/master-ppm')->name('subjenis.index');
 
-    // Master Data PPM: desa, perusahaan, pilar -> program -> rincian, lokasi pelaksana
+    // Master Data PPM: desa, perusahaan, program -> rincian, lokasi pelaksana
     // Akun Pengguna (khusus admin)
     Route::middleware('admin.role')->prefix('akun')->name('akun.')->controller(\App\Http\Controllers\AkunController::class)->group(function () {
         Route::get('/', 'index')->name('index');
@@ -119,9 +128,6 @@ Route::middleware('admin.session')->group(function () {
         Route::put('/perusahaan/{kode}', 'updatePerusahaan')->name('perusahaan.update');
         Route::delete('/perusahaan/{kode}', 'destroyPerusahaan')->name('perusahaan.destroy');
 
-        Route::post('/pilar', 'storePilar')->name('pilar.store');
-        Route::put('/pilar/{id}', 'updatePilar')->name('pilar.update');
-        Route::delete('/pilar/{id}', 'destroyPilar')->name('pilar.destroy');
 
         Route::post('/program', 'storeProgram')->name('program.store');
         Route::put('/program/{id}', 'updateProgram')->name('program.update');

@@ -6,12 +6,11 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Filter laporan yang dipakai semua halaman: Tahun + Pilar.
+ * Filter laporan yang dipakai semua halaman: Tahun + Perusahaan (+ rentang tanggal di Resume).
  * Sistem penilaian bersifat tahunan, jadi tidak ada filter triwulan/bulan.
  *
- * Parameter URL: ?Tahun=2026&bagian=pendidikan,kesehatan
+ * Parameter URL: ?Tahun=2026&perusahaan=TA
  * - Tahun kosong/tidak valid -> tahun berjalan (atau tahun terakhir yang ada datanya).
- * - bagian kosong -> semua pilar (data lama tanpa pilar ikut terhitung).
  */
 class SurveyFilter
 {
@@ -35,33 +34,6 @@ class SurveyFilter
         $hasCurrent = DB::table('survey_responses')->where('tahun', $current)->exists();
 
         return $hasCurrent ? $current : ($years[0] ?? $current);
-    }
-
-    /** Pilar yang boleh dilihat admin/pengunjung ini [kode => nama]. */
-    public static function pilarOptions(): array
-    {
-        return BagianOptions::visibleOptionsForRole(session('keterangan'));
-    }
-
-    /** Kode pilar terpilih (urutan mengikuti master). */
-    public static function selectedPilar(): array
-    {
-        $options = self::pilarOptions();
-        $requested = array_filter(array_map('trim', explode(',', (string) request('bagian'))));
-        $selected = array_values(array_intersect(array_keys($options), $requested));
-
-        return $selected ?: array_keys($options);
-    }
-
-    /** True bila semua pilar dipilih: tidak perlu menyaring jenisPelayanan. */
-    public static function isAllPilar(): bool
-    {
-        return count(self::selectedPilar()) >= count(BagianOptions::codes());
-    }
-
-    public static function pilarCsv(): string
-    {
-        return implode(',', self::selectedPilar());
     }
 
     /**
@@ -112,7 +84,7 @@ class SurveyFilter
         return [$awal, $akhir];
     }
 
-    /** Terapkan filter Tahun + Pilar + Perusahaan (+ rentang tanggal bila ada) ke query survey_responses. */
+    /** Terapkan filter Tahun + Perusahaan (+ rentang tanggal bila ada) ke query survey_responses. */
     public static function apply(Builder $query, string $table = 'survey_responses'): Builder
     {
         $query->where("{$table}.tahun", self::year());
@@ -123,10 +95,6 @@ class SurveyFilter
         }
         if ($akhir) {
             $query->where("{$table}.created_at", '<=', $akhir . ' 23:59:59');
-        }
-
-        if (! self::isAllPilar()) {
-            $query->whereIn("{$table}.jenisPelayanan", self::selectedPilar());
         }
 
         if ($perusahaan = self::selectedPerusahaan()) {
@@ -174,9 +142,6 @@ class SurveyFilter
     public static function queryString(array $extra = []): string
     {
         $params = ['Tahun' => self::year()];
-        if (! self::isAllPilar()) {
-            $params['bagian'] = self::pilarCsv();
-        }
         if ($perusahaan = self::selectedPerusahaan()) {
             $params['perusahaan'] = $perusahaan;
         }

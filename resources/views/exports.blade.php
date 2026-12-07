@@ -4,12 +4,9 @@
 
 
 @php
-    $role = request('keterangan', session('keterangan', 'admin'));
-    $tiles = collect(\App\Support\BagianOptions::visibleOptionsForRole($role))
-            ->mapWithKeys(fn ($label, $code) => [$code => [strtoupper($label), $code]])
-            ->all();
+    $tiles = []; // daftar per pilar/bagian sudah tidak dipakai
 
-  // Filter tahunan (Tahun + Pilar) dibawa ke link download & kembali
+  // Filter tahunan dibawa ke link download & kembali
   $q = \App\Support\SurveyFilter::queryString();
 @endphp
 

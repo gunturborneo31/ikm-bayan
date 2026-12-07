@@ -158,8 +158,6 @@ class WordController extends Controller
         $endDate = \App\Support\SurveyFilter::year() . '-12-31';
 
 
-        // Pilar mengikuti filter (?bagian=...); "setkab"/kosong = semua pilar.
-        $terms = \App\Support\SurveyFilter::selectedPilar();
 
         $indexTu = ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8', 'u9'];
         // Akhir tiap bulan pada tahun terpilih (untuk grafik SKM kumulatif per bulan)
@@ -380,12 +378,9 @@ class WordController extends Controller
         //-----------------------------------------------------------------------------------------------------------------
 
         //Open template with ${table}
-        // Laporan PPM memakai template umum. Nama pilar ditulis bila hanya satu pilar dipilih.
+        // Laporan PPM memakai template umum.
         $templateProcessor = new TemplateProcessor(public_path('word-template/exportsetkab.docx'));
-        $pilarTerpilih = \App\Support\SurveyFilter::selectedPilar();
-        $namaBagian = count($pilarTerpilih) === 1
-            ? 'Pilar ' . (\App\Support\SurveyFilter::pilarOptions()[$pilarTerpilih[0]] ?? '')
-            : '';
+        $namaBagian = '';
 
         // Penilaian bersifat tahunan: periode laporan selalu Januari - Desember.
         $tahun = $tahunLaporan;

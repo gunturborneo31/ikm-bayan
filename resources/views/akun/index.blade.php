@@ -99,7 +99,7 @@
                             </td>
                             <td class="text-center">
                                 @if ($input_n)
-                                    <a class="js-admin-nav font-bold text-orange-700 hover:underline" href="/rekapTotal?jenkel=1&usia=1&pekerjaan=1&pendidikan=1&penginput={{ $a->id }}&Tahun={{ \App\Support\SurveyFilter::year() }}">{{ number_format($input_n) }}</a>
+                                    <a class="js-admin-nav font-bold text-orange-700 hover:underline" href="/kuesioner?tahun=semua&penginput={{ $a->id }}">{{ number_format($input_n) }}</a>
                                 @else
                                     0
                                 @endif

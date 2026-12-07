@@ -1,6 +1,6 @@
 @php
     $i = '/' . request()->path();
-    // Filter laporan tahunan (Tahun + Pilar) dibawa ke semua menu.
+    // Filter laporan tahunan (Tahun + Perusahaan) dibawa ke semua menu.
     $keterangan = $_GET['keterangan'] ?? session('keterangan', 'admin');
     $filterQs = 'jenkel=1&usia=1&pekerjaan=1&pendidikan=1&' . \App\Support\SurveyFilter::queryString(['keterangan' => $keterangan]);
 @endphp
@@ -39,26 +39,45 @@
         </a>
 
         <nav id="adminSidebarNav" class="sidebar-nav mt-0 lg:mt-4 flex-1 hidden lg:block space-y-1.5 text-[12px] font-extrabold tracking-wide">
-            <a href="/rekap-ppm?Tahun={{ \App\Support\SurveyFilter::year() }}"
-                class="js-admin-nav block rounded-xl px-3 py-2.5 transition {{ str_contains($i, 'rekap-ppm') ? 'bg-white text-orange-900 shadow-md' : 'text-white hover:bg-orange-100/20' }}">
-                REKAP PPM
+            {{-- Kuesioner IKM v2 --}}
+            <a href="/laporan-ikm"
+                class="js-admin-nav block rounded-xl px-3 py-2.5 transition {{ str_contains($i, 'laporan-ikm') ? 'bg-white text-orange-900 shadow-md' : 'text-white hover:bg-orange-100/20' }}">
+                LAPORAN IKM
             </a>
-            <a href="/rekapTotal?{{ $filterQs }}"
-                class="js-admin-nav block rounded-xl px-3 py-2.5 transition {{ str_contains($i, 'rekapTotal') ? 'bg-white text-orange-900 shadow-md' : 'text-white hover:bg-orange-100/20' }}">
-                RESUME
+            <a href="/kuesioner"
+                class="js-admin-nav block rounded-xl px-3 py-2.5 transition {{ preg_match('#^/kuesioner#', $i) ? 'bg-white text-orange-900 shadow-md' : 'text-white hover:bg-orange-100/20' }}">
+                DATA KUESIONER
             </a>
-            <a href="/nilaiUnsur?{{ $filterQs }}"
-                class="js-admin-nav block rounded-xl px-3 py-2.5 transition {{ str_contains($i, 'nilaiUnsur') ? 'bg-white text-orange-900 shadow-md' : 'text-white hover:bg-orange-100/20' }}">
-                NILAI UNSUR
+            <a href="/admin/input-responden" class="block rounded-xl px-3 py-2.5 transition text-white hover:bg-orange-100/20">
+                INPUT KUESIONER
             </a>
-            <a href="/nilaiRekap?{{ $filterQs }}"
-                class="js-admin-nav block rounded-xl px-3 py-2.5 transition {{ str_contains($i, 'nilaiRekap') ? 'bg-white text-orange-900 shadow-md' : 'text-white hover:bg-orange-100/20' }}">
-                NILAI
-            </a>
-            <a href="/dashboardAdmin/create?{{ $filterQs }}"
-                class="js-admin-nav block rounded-xl px-3 py-2.5 transition {{ str_contains($i, 'dashboard') ? 'bg-white text-orange-900 shadow-md' : 'text-white hover:bg-orange-100/20' }}">
-                DASHBOARD
-            </a>
+
+            {{-- Menu lama: penilaian format sebelum kuesioner v2 (survey_responses), hanya untuk melihat data lama --}}
+            <details class="sidebar-lama rounded-xl" {{ preg_match('#rekap-ppm|rekapTotal|nilaiUnsur|nilaiRekap|dashboard#', $i) ? 'open' : '' }}>
+                <summary class="cursor-pointer list-none rounded-xl px-3 py-2 text-white/80 hover:bg-orange-100/20 text-[11px]">DATA LAMA (SEBELUM V2) ▾</summary>
+                <div class="mt-1 space-y-1 pl-2">
+                    <a href="/rekap-ppm?Tahun={{ \App\Support\SurveyFilter::year() }}"
+                        class="js-admin-nav block rounded-xl px-3 py-2 transition {{ str_contains($i, 'rekap-ppm') ? 'bg-white text-orange-900 shadow-md' : 'text-white hover:bg-orange-100/20' }}">
+                        REKAP PPM
+                    </a>
+                    <a href="/rekapTotal?{{ $filterQs }}"
+                        class="js-admin-nav block rounded-xl px-3 py-2 transition {{ str_contains($i, 'rekapTotal') ? 'bg-white text-orange-900 shadow-md' : 'text-white hover:bg-orange-100/20' }}">
+                        RESUME
+                    </a>
+                    <a href="/nilaiUnsur?{{ $filterQs }}"
+                        class="js-admin-nav block rounded-xl px-3 py-2 transition {{ str_contains($i, 'nilaiUnsur') ? 'bg-white text-orange-900 shadow-md' : 'text-white hover:bg-orange-100/20' }}">
+                        NILAI UNSUR
+                    </a>
+                    <a href="/nilaiRekap?{{ $filterQs }}"
+                        class="js-admin-nav block rounded-xl px-3 py-2 transition {{ str_contains($i, 'nilaiRekap') ? 'bg-white text-orange-900 shadow-md' : 'text-white hover:bg-orange-100/20' }}">
+                        NILAI
+                    </a>
+                    <a href="/dashboardAdmin/create?{{ $filterQs }}"
+                        class="js-admin-nav block rounded-xl px-3 py-2 transition {{ str_contains($i, 'dashboard') ? 'bg-white text-orange-900 shadow-md' : 'text-white hover:bg-orange-100/20' }}">
+                        DASHBOARD
+                    </a>
+                </div>
+            </details>
             @if (\App\Support\Akses::isAdmin())
                 <a href="/master-ppm"
                     class="js-admin-nav block rounded-xl px-3 py-2.5 transition {{ str_contains($i, 'master-ppm') ? 'bg-white text-orange-900 shadow-md' : 'text-white hover:bg-orange-100/20' }}">
@@ -66,9 +85,6 @@
                 </a>
             @endif
 
-            <a href="/admin/input-responden" class="block rounded-xl px-3 py-2.5 transition text-white hover:bg-orange-100/20">
-                INPUT RESPONDEN
-            </a>
 
             {{-- Import Excel disembunyikan untuk semua akun (lihat config/skm.php: import_excel) --}}
             @if (config('skm.import_excel'))

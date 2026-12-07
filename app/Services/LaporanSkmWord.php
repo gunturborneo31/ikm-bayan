@@ -21,7 +21,7 @@ use PhpOffice\PhpWord\SimpleType\TblWidth;
  *
  * Dokumen dibangun lewat kode (bukan template) supaya format konsisten:
  * setiap BAB mulai di halaman baru, satu jenis huruf, tabel bergaris, dan
- * seluruh angka & kalimat mengikuti filter aktif (Tahun, Pilar, Perusahaan).
+ * seluruh angka & kalimat mengikuti filter aktif (Tahun, Perusahaan).
  */
 class LaporanSkmWord
 {
@@ -69,7 +69,6 @@ class LaporanSkmWord
         IOFactory::createWriter($this->word, 'Word2007')->save($path);
 
         $nama = 'Laporan SKM PPM Bayan ' . $this->filter['tahun']
-            . ($this->filter['pilar_singkat'] ? ' - ' . $this->filter['pilar_singkat'] : '')
             . ($this->filter['perusahaan_kode'] ? ' - ' . $this->filter['perusahaan_kode'] : '');
 
         return ['path' => $path, 'name' => preg_replace('/[\\\\\/:*?"<>|]/', '', $nama) . '.docx'];
@@ -79,15 +78,10 @@ class LaporanSkmWord
 
     private function filterInfo(): array
     {
-        $pilarOptions = SurveyFilter::pilarOptions();
-        $pilar = SurveyFilter::selectedPilar();
         $perusahaan = SurveyFilter::selectedPerusahaan();
-        $semuaPilar = SurveyFilter::isAllPilar();
 
         return [
             'tahun' => SurveyFilter::year(),
-            'pilar' => $semuaPilar ? 'Semua pilar' : implode('; ', array_map(fn ($k) => $pilarOptions[$k] ?? $k, $pilar)),
-            'pilar_singkat' => $semuaPilar ? null : (count($pilar) === 1 ? ($pilarOptions[$pilar[0]] ?? $pilar[0]) : count($pilar) . ' pilar'),
             'perusahaan' => $perusahaan ? (SurveyFilter::perusahaanOptions()[$perusahaan] ?? $perusahaan) : 'Semua perusahaan',
             'perusahaan_kode' => $perusahaan,
         ];
@@ -171,29 +165,25 @@ class LaporanSkmWord
         $rows = SurveyFilter::query()->whereNotNull('program_id')
             ->selectRaw('program_id as k, COUNT(*) as n, ' . $this->skorSql() . ' as skor')
             ->groupBy('program_id')->get()->keyBy('k');
-        $program = DB::table('ppm_program')->orderBy('pilar_id')->orderBy('urutan')->get();
-        $pilar = DB::table('ppm_pilar')->pluck('nama', 'id');
+        $program = DB::table('ppm_program')->orderBy('urutan')->orderBy('id')->get();
 
         $out = [];
         foreach ($program as $p) {
             if (isset($rows[$p->id])) {
-                $out[] = ['pilar' => $pilar[$p->pilar_id] ?? $p->pilar_id, 'label' => $p->nama, 'n' => (int) $rows[$p->id]->n, 'skm' => $this->skmDari($rows[$p->id])];
+                $out[] = ['label' => $p->nama, 'n' => (int) $rows[$p->id]->n, 'skm' => $this->skmDari($rows[$p->id])];
             }
         }
 
         return $out;
     }
 
-    /** Persentase jawaban "Tidak tahu" per anak perusahaan (filter Tahun + Pilar). */
+    /** Persentase jawaban "Tidak tahu" per anak perusahaan (filter Tahun). */
     private function tidakTahu(): array
     {
         $out = [];
         foreach (PpmCatalog::anakPerusahaan() as $kode => $nama) {
             $q = DB::table('survey_responses')->where('tahun', SurveyFilter::year())
                 ->whereRaw('FIND_IN_SET(?, perusahaan_opsi)', [$kode]);
-            if (! SurveyFilter::isAllPilar()) {
-                $q->whereIn('jenisPelayanan', SurveyFilter::selectedPilar());
-            }
             $row = $q->selectRaw('COUNT(*) as total, SUM(CASE WHEN perusahaan_jawaban = ? THEN 1 ELSE 0 END) as tt', [PpmCatalog::TIDAK_TAHU])->first();
             if ((int) $row->total > 0) {
                 $out[] = ['label' => "{$kode} · {$nama}", 'total' => (int) $row->total, 'tt' => (int) $row->tt, 'persen' => $row->tt / $row->total * 100];
@@ -303,7 +293,6 @@ class LaporanSkmWord
             'width' => 100 * 50, 'unit' => TblWidth::PERCENT]);
         foreach ([
             'Periode' => 'Januari – Desember ' . $this->filter['tahun'],
-            'Pilar' => $this->filter['pilar'],
             'Perusahaan dinilai' => $this->filter['perusahaan'],
             'Jumlah penilaian' => $this->angka($this->data['n']),
             'Jumlah responden' => $this->angka($this->data['responden']) . ' orang',
@@ -314,12 +303,22 @@ class LaporanSkmWord
         }
     }
 
+    /** "PT Bara Tabang (BT), PT Fajar Sakti Prima (FSP), ... dan PT Tanur Jaya (TJ)" dari master perusahaan. */
+    private function daftarPerusahaan(): string
+    {
+        $nama = DB::table('ppm_perusahaan')->where('kode', '!=', 'BAYAN')->orderBy('kode')->get(['kode', 'nama'])
+            ->map(fn ($p) => (str_starts_with($p->nama, 'PT ') ? $p->nama : 'PT ' . $p->nama) . ' (' . $p->kode . ')')->all();
+        $akhir = array_pop($nama);
+
+        return $nama ? implode(', ', $nama) . ' dan ' . $akhir : (string) $akhir;
+    }
+
     private function babPendahuluan(Section $s): void
     {
         $this->bab($s, 'BAB I', 'PENDAHULUAN');
 
         $s->addTitle('A. Latar Belakang', 2);
-        $s->addText('Bayan Group melaksanakan Program Pengembangan dan Pemberdayaan Masyarakat (PPM) di desa-desa sekitar wilayah operasional melalui anak perusahaan, yaitu PT Bara Tabang (BT), PT Fajar Sakti Prima (FSP), PT Tabang Alas (TA) dan PT Tiwa Jayan (TJ). Program PPM mencakup bidang pendidikan, kesehatan, peningkatan pendapatan riil, kemandirian ekonomi, sosial budaya, lingkungan, kelembagaan komunitas dan infrastruktur.', null, 'Indent');
+        $s->addText('Bayan Group melaksanakan Program Pengembangan dan Pemberdayaan Masyarakat (PPM) di desa-desa sekitar wilayah operasional melalui anak perusahaan, yaitu ' . $this->daftarPerusahaan() . '. Program PPM mencakup bidang pendidikan, kesehatan, peningkatan pendapatan riil, kemandirian ekonomi, sosial budaya, lingkungan, kelembagaan komunitas dan infrastruktur.', null, 'Indent');
         $s->addText('Untuk mengetahui sejauh mana program tersebut memenuhi harapan masyarakat, dilakukan Survei Kepuasan Masyarakat (SKM) terhadap program PPM. Hasil survei menjadi dasar evaluasi dan perbaikan program pada periode berikutnya.', null, 'Indent');
 
         $s->addTitle('B. Tujuan', 2);
@@ -334,9 +333,8 @@ class LaporanSkmWord
 
         $s->addTitle('C. Ruang Lingkup Laporan', 2);
         $s->addText(sprintf(
-            'Laporan ini memuat hasil survei periode Januari – Desember %d dengan cakupan %s dan %s. Data yang diolah berjumlah %s penilaian dari %s responden.',
+            'Laporan ini memuat hasil survei periode Januari – Desember %d dengan cakupan seluruh program PPM dan %s. Data yang diolah berjumlah %s penilaian dari %s responden.',
             $this->filter['tahun'],
-            mb_strtolower($this->filter['pilar']) === 'semua pilar' ? 'seluruh pilar program' : 'pilar ' . $this->filter['pilar'],
             $this->filter['perusahaan_kode'] ? 'perusahaan yang dinilai ' . $this->filter['perusahaan'] : 'seluruh perusahaan pelaksana',
             $this->angka($this->data['n']),
             $this->angka($this->data['responden'])
@@ -477,14 +475,9 @@ class LaporanSkmWord
         $huruf = $this->filter['perusahaan_kode'] ? ['D', 'E', 'F'] : ['E', 'F', 'G'];
         if ($d['program']) {
             $s->addTitle($huruf[0] . '. Nilai SKM per Program', 2);
-            $this->caption($s, 'Tabel 3.' . $no++, 'Nilai SKM per Pilar dan Program');
+            $this->caption($s, 'Tabel 3.' . $no++, 'Nilai SKM per Program');
             $rows = [];
-            $pilarAktif = null;
             foreach ($d['program'] as $p) {
-                if ($p['pilar'] !== $pilarAktif) {
-                    $rows[] = ['__group__', $p['pilar']];
-                    $pilarAktif = $p['pilar'];
-                }
                 [$m] = $this->mutu($p['skm']);
                 $rows[] = [$p['label'], $this->angka($p['n']), $this->desimal($p['skm'], 2), $m];
             }
@@ -689,20 +682,17 @@ class LaporanSkmWord
 
     private function filterRingkas(): string
     {
-        return 'Tahun ' . $this->filter['tahun'] . ', ' . $this->filter['pilar'] . ', ' . $this->filter['perusahaan'];
+        return 'Tahun ' . $this->filter['tahun'] . ', ' . $this->filter['perusahaan'];
     }
 
     private function filterKalimat(): string
     {
         $bagian = [];
-        if ($this->filter['pilar_singkat']) {
-            $bagian[] = 'pada pilar ' . $this->filter['pilar'];
-        }
         if ($this->filter['perusahaan_kode']) {
             $bagian[] = 'untuk perusahaan ' . $this->filter['perusahaan'];
         }
 
-        return $bagian ? '(' . implode(', ', $bagian) . ')' : '(seluruh pilar dan perusahaan)';
+        return $bagian ? '(' . implode(', ', $bagian) . ')' : '(seluruh program dan perusahaan)';
     }
 
     /** @return array{0: string, 1: string} mutu dan kinerja */

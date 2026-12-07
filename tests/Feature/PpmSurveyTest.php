@@ -3,13 +3,13 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\PpmSurveyController;
-use App\Support\PpmCatalog;
+use App\Support\IkmMaster;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * Alur survei PPM. Butuh master data (php artisan db:seed --class=PpmMasterSeeder).
+ * Survei publik kuesioner IKM v2 (/skm). Butuh master IKM v2 (php artisan ikm:master).
  * Semua perubahan database di-rollback setelah tiap test.
  */
 class PpmSurveyTest extends TestCase
@@ -20,118 +20,133 @@ class PpmSurveyTest extends TestCase
     {
         parent::setUp();
         $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
-        PpmCatalog::flush();
+        IkmMaster::flush();
 
-        if (! PpmCatalog::isReady()) {
-            $this->markTestSkipped('Master data PPM belum di-seed.');
+        if (! IkmMaster::isReady()) {
+            $this->markTestSkipped('Master IKM v2 belum diimpor (php artisan ikm:master).');
         }
     }
 
     private function desaId(string $nama): int
     {
-        return (int) array_search($nama, PpmCatalog::desa(), true);
+        return (int) DB::table('ppm_desa')->where('nama', $nama)->value('id');
     }
 
+    /** Kuesioner lengkap FSP - Abit. */
     private function payload(array $extra = []): array
     {
         $data = [
-            'nama' => 'Uji Responden',
-            'nohp' => '0812',
-            'alamat' => 'RT 1',
-            'jenkel' => 'Perempuan',
-            'usia' => '30',
-            'pendidikan' => 'SD',
-            'pekerjaan' => 'Lainnya',
-            'jenis_responden' => 'Penerima Manfaat',
-            'saran' => 'ok',
+            'perusahaan_kode' => 'FSP',
+            'desa_id' => $this->desaId('Abit'),
+            'nama_responden' => 'Uji Responden',
+            'usia' => 34,
+            'jenis_kelamin' => 'Perempuan',
+            'pekerjaan' => 'Guru',
+            'penerima_manfaat' => 'Ya',
+            'kategori' => ['Pendidikan', 'Kesehatan'],
+            'rincian' => ['R003', 'R025'],
+            'c1' => 'Tahu',
+            'c1_isian' => 'Program pengobatan',
         ];
         foreach (range(1, 9) as $i) {
-            $data["u{$i}"] = 3;
+            $data["b{$i}"] = 4;
         }
 
         return array_merge($data, $extra);
     }
 
-    public function test_halaman_survei_tampil(): void
+    public function test_halaman_survei_memuat_urutan_v2(): void
     {
-        $this->get('/skm')->assertOk()->assertSee('Silakan pilih desa Anda')->assertSee('Long Beleh Modang');
+        $this->get('/skm')->assertOk()
+            ->assertSee('PT Fajar Sakti Prima')
+            ->assertSee('Program apa saja yang anda ketahui yang berjalan di desa ini')
+            ->assertSee('Program PPM {perusahaan} di Desa {desa}', false);
     }
 
-    public function test_program_grup_selalu_dinilai_bayan(): void
+    public function test_kuesioner_lengkap_tersimpan(): void
     {
-        $this->post('/skm', $this->payload([
-            'desa_id' => $this->desaId('Umaq Dian'),
-            'rincian_id' => 'P1.1.1',
-            'perusahaan_jawaban' => 'FSP',
-        ]))->assertRedirect('/terimakasih');
+        $this->post('/skm', $this->payload(['b4' => 2, 'b4_alasan' => 'Sosialisasi kurang']))
+            ->assertRedirect('/terimakasih');
 
-        $row = DB::table('survey_responses')->where('nama', 'Uji Responden')->latest('id')->first();
-        $this->assertSame('FSP', $row->perusahaan_jawaban);
-        $this->assertSame('BAYAN', $row->perusahaan_dinilai);
-        $this->assertSame(PpmCatalog::SUMBER_SISTEM, $row->sumber_atribusi);
-        $this->assertSame('P1', $row->pilar_id);
-        $this->assertSame('P1.1', $row->program_id);
-        $this->assertSame('pendidikan', $row->jenisPelayanan);
-        $this->assertSame('Penerima Manfaat', $row->jenis_responden);
+        $k = DB::table('ppm_kuesioner')->where('nama_responden', 'Uji Responden')->first();
+        $this->assertSame('FSP', $k->perusahaan_kode);
+        $this->assertSame($this->desaId('Abit'), (int) $k->desa_id);
+        $this->assertSame(34, (int) $k->usia);
+        $this->assertSame(1, (int) $k->penerima_manfaat);
+        $this->assertSame('Tahu', $k->c1_jawaban);
+        $this->assertSame('survei', $k->sumber_input);
+
+        $program = DB::table('ppm_kuesioner_program')->where('kuesioner_id', $k->id)->orderBy('rincian_id')->pluck('rincian_id')->all();
+        $this->assertSame(['R003', 'R025'], $program);
+
+        $jawaban = DB::table('ppm_kuesioner_jawaban')->where('kuesioner_id', $k->id)->orderBy('unsur')->get();
+        $this->assertCount(9, $jawaban);
+        $this->assertSame('Sangat Sesuai', $jawaban[0]->jawaban);
+        $this->assertSame(4, (int) $jawaban[0]->nilai);
+        $this->assertSame('Tidak Jelas', $jawaban[3]->jawaban);
+        $this->assertSame(2, (int) $jawaban[3]->nilai);
+        $this->assertSame('Sosialisasi kurang', $jawaban[3]->alasan);
+        $this->assertNull($jawaban[0]->alasan);
     }
 
-    public function test_jawaban_responden_dipakai_untuk_program_non_grup(): void
+    public function test_desa_harus_desa_binaan_perusahaan(): void
     {
-        $this->post('/skm', $this->payload([
-            'desa_id' => $this->desaId('Long Beleh Modang'),
-            'rincian_id' => 'P5.1.2',
-            'perusahaan_jawaban' => 'TA',
-        ]))->assertRedirect('/terimakasih');
-
-        $row = DB::table('survey_responses')->where('nama', 'Uji Responden')->latest('id')->first();
-        $this->assertSame('TA', $row->perusahaan_dinilai);
-        $this->assertSame(PpmCatalog::SUMBER_JAWABAN, $row->sumber_atribusi);
-        $this->assertSame('BT,TA,TJ', $row->perusahaan_opsi);
+        // Abit hanya dibina FSP
+        $this->post('/skm', $this->payload(['perusahaan_kode' => 'TA', 'kategori' => [], 'rincian' => []]))
+            ->assertSessionHasErrors('desa_id');
     }
 
-    public function test_tidak_tahu_dengan_satu_pelaksana_dan_banyak_pelaksana(): void
+    public function test_rincian_harus_milik_perusahaan_dan_desa(): void
     {
-        $one = PpmCatalog::attribute('P1.2.1', $this->desaId('Dusun Ruang'), PpmCatalog::TIDAK_TAHU);
-        $this->assertSame(['FSP', PpmCatalog::SUMBER_SISTEM], [$one['perusahaan_dinilai'], $one['sumber_atribusi']]);
-
-        $many = PpmCatalog::attribute('P5.1.2', $this->desaId('Long Beleh Modang'), PpmCatalog::TIDAK_TAHU);
-        $this->assertSame(['BAYAN', PpmCatalog::SUMBER_SISTEM], [$many['perusahaan_dinilai'], $many['sumber_atribusi']]);
+        // R085 Perbaikan Jalan hanya ada di TA - Gunung Sari, bukan FSP - Abit
+        $this->post('/skm', $this->payload(['rincian' => ['R085']]))->assertSessionHasErrors('rincian');
     }
 
-    public function test_perusahaan_yang_bukan_pelaksana_di_desa_ditolak(): void
+    public function test_kategori_tanpa_rincian_di_desa_ditolak(): void
     {
-        $this->post('/skm', $this->payload([
-            'desa_id' => $this->desaId('Long Beleh Modang'),
-            'rincian_id' => 'P5.1.2',
-            'perusahaan_jawaban' => 'FSP',
-        ]))->assertSessionHasErrors('perusahaan_jawaban');
+        // FSP - Abit tidak punya program Lingkungan
+        $this->post('/skm', $this->payload(['kategori' => ['Lingkungan'], 'rincian' => []]))->assertSessionHasErrors('kategori');
     }
 
-    public function test_responden_lanjutan_tidak_mengisi_ulang_identitas(): void
+    public function test_kategori_boleh_tanpa_rincian(): void
     {
-        $desa = $this->desaId('Long Beleh Modang');
-        $this->post('/skm', $this->payload(['desa_id' => $desa, 'rincian_id' => 'P5.1.2', 'perusahaan_jawaban' => 'TJ']));
-        $uuid = session(PpmSurveyController::SESSION_KEY)['uuid'];
-
-        // Penilaian kedua: hanya pilihan program + kuesioner, tanpa identitas
-        $kedua = ['lanjutan' => 1, 'desa_id' => $desa, 'rincian_id' => 'P8.1.7', 'perusahaan_jawaban' => PpmCatalog::TIDAK_TAHU];
-        foreach (range(1, 9) as $i) {
-            $kedua["u{$i}"] = 4;
-        }
-        $this->post('/skm', $kedua)->assertRedirect('/terimakasih');
-
-        $rows = DB::table('survey_responses')->where('responden_uuid', $uuid)->orderBy('id')->get();
-        $this->assertCount(2, $rows);
-        $this->assertSame('Uji Responden', $rows[1]->nama);
-        $this->assertSame('Penerima Manfaat', $rows[1]->jenis_responden);
-        $this->assertSame('TJ', $rows[1]->perusahaan_dinilai); // satu-satunya pelaksana
-
-        // Program yang sama tidak bisa dinilai dua kali
-        $this->post('/skm', $kedua)->assertSessionHasErrors('rincian_id');
+        $this->post('/skm', $this->payload(['kategori' => ['Pemberdayaan'], 'rincian' => []]))->assertRedirect('/terimakasih');
+        $k = DB::table('ppm_kuesioner')->where('nama_responden', 'Uji Responden')->value('id');
+        $row = DB::table('ppm_kuesioner_program')->where('kuesioner_id', $k)->first();
+        $this->assertSame('Pemberdayaan', $row->kategori);
+        $this->assertNull($row->rincian_id);
     }
 
-    public function test_rekap_ppm_tampil_untuk_admin(): void
+    public function test_alasan_wajib_untuk_jawaban_negatif(): void
     {
-        $this->withSession(['user_id' => 1])->get('/rekap-ppm')->assertOk()->assertSee('SKM BAYAN (GRUP)');
+        $this->post('/skm', $this->payload(['b7' => 1]))->assertSessionHasErrors('b7_alasan');
+        // Jawaban positif: alasan tidak disimpan meski terisi
+        $this->post('/skm', $this->payload(['b7' => 3, 'b7_alasan' => 'abaikan']))->assertRedirect('/terimakasih');
+        $k = DB::table('ppm_kuesioner')->where('nama_responden', 'Uji Responden')->value('id');
+        $this->assertNull(DB::table('ppm_kuesioner_jawaban')->where(['kuesioner_id' => $k, 'unsur' => 7])->value('alasan'));
+    }
+
+    public function test_validasi_identitas_dan_c1(): void
+    {
+        $this->post('/skm', $this->payload(['usia' => 12]))->assertSessionHasErrors('usia');
+        $this->post('/skm', $this->payload(['jenis_kelamin' => 'Lainnya']))->assertSessionHasErrors('jenis_kelamin');
+        $this->post('/skm', $this->payload(['penerima_manfaat' => '']))->assertSessionHasErrors('penerima_manfaat');
+        $this->post('/skm', $this->payload(['b9' => 5]))->assertSessionHasErrors('b9');
+        $this->post('/skm', $this->payload(['c1' => 'Mungkin']))->assertSessionHasErrors('c1');
+        $this->post('/skm', $this->payload(['c1' => 'Tidak Tahu', 'c1_isian' => '']))->assertSessionHasErrors('c1_isian');
+    }
+
+    public function test_responden_sama_bisa_isi_perusahaan_lain_di_desanya(): void
+    {
+        $gunungSari = $this->desaId('Gunung Sari');
+        $this->post('/skm', $this->payload(['perusahaan_kode' => 'TA', 'desa_id' => $gunungSari, 'kategori' => [], 'rincian' => ['R085']]))
+            ->assertRedirect('/terimakasih');
+
+        $responden = session(PpmSurveyController::SESSION_KEY);
+        $this->assertSame(['TA'], $responden['sudah']);
+        $this->assertSame(['BT', 'TJ'], array_keys(PpmSurveyController::perusahaanBelumDiisi($responden)));
+
+        $this->get('/skm?lanjut=1')->assertOk()->assertSee('Melanjutkan responden');
+        $this->get('/terimakasih')->assertOk()->assertSee('Isi untuk Perusahaan Lain');
     }
 }

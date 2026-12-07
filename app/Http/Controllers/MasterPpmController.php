@@ -11,7 +11,7 @@ use Illuminate\Validation\Rule;
 use Throwable;
 
 /**
- * Menu "Master Data PPM": desa, perusahaan, pilar -> program -> rincian,
+ * Menu "Master Data PPM": desa, perusahaan, program -> rincian,
  * serta lokasi pelaksana (perusahaan x desa) tiap rincian.
  *
  * Data yang sudah dipakai penilaian tidak bisa dihapus (hanya dinonaktifkan),
@@ -32,15 +32,14 @@ class MasterPpmController extends Controller
         $perusahaan = DB::table('ppm_perusahaan')->orderBy('urutan')->get();
         $pemakaianPerusahaan = DB::table('survey_responses')->whereNotNull('perusahaan_dinilai')->selectRaw('perusahaan_dinilai k, COUNT(*) n')->groupBy('perusahaan_dinilai')->pluck('n', 'k');
 
-        $pilar = DB::table('ppm_pilar')->orderBy('urutan')->get();
-        $program = DB::table('ppm_program')->orderBy('urutan')->get()->groupBy('pilar_id');
+        $program = DB::table('ppm_program')->orderBy('urutan')->orderBy('id')->get();
         $rincian = DB::table('ppm_rincian')->orderBy('urutan')->get()->groupBy('program_id');
         $pemakaianRincian = DB::table('survey_responses')->whereNotNull('rincian_id')->selectRaw('rincian_id, COUNT(*) n')->groupBy('rincian_id')->pluck('n', 'rincian_id');
         $desaPerRincian = DB::table('ppm_rincian_lokasi')->whereNotNull('desa_id')->selectRaw('rincian_id, COUNT(DISTINCT desa_id) n')->groupBy('rincian_id')->pluck('n', 'rincian_id');
 
         return view('master-ppm.index', compact(
             'tab', 'desa', 'pemakaianDesa', 'rincianPerDesa', 'perusahaan', 'pemakaianPerusahaan',
-            'pilar', 'program', 'rincian', 'pemakaianRincian', 'desaPerRincian'
+            'program', 'rincian', 'pemakaianRincian', 'desaPerRincian'
         ));
     }
 
@@ -147,80 +146,25 @@ class MasterPpmController extends Controller
         return $this->back('perusahaan', "Perusahaan {$kode} dihapus.");
     }
 
-    // ── Pilar ────────────────────────────────────────────────────────────
-
-    public function storePilar(Request $request)
-    {
-        $request->merge(['kode' => Str::slug((string) ($request->input('kode') ?: $request->input('nama')), '-')]);
-        $data = $request->validate([
-            'nama' => ['required', 'string', 'max:255'],
-            'kode' => ['required', 'string', 'max:40', Rule::unique('ppm_pilar', 'kode')],
-        ], $this->messages(), ['nama' => 'Nama pilar', 'kode' => 'Kode pilar']);
-
-        $id = 'P' . ($this->maxSuffix(DB::table('ppm_pilar')->pluck('id'), 'P') + 1);
-        DB::table('ppm_pilar')->insert([
-            'id' => $id,
-            'nama' => trim($data['nama']),
-            'kode' => $data['kode'],
-            'urutan' => (int) DB::table('ppm_pilar')->max('urutan') + 1,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
-        return $this->back('program', "Pilar {$id} ditambahkan.");
-    }
-
-    public function updatePilar(Request $request, string $id)
-    {
-        $data = $request->validate([
-            'nama' => ['required', 'string', 'max:255'],
-            'urutan' => ['nullable', 'integer', 'min:0', 'max:999'],
-        ], $this->messages(), ['nama' => 'Nama pilar']);
-
-        // Kode pilar tidak diubah: kode tersimpan di setiap penilaian (jenisPelayanan).
-        DB::table('ppm_pilar')->where('id', $id)->update([
-            'nama' => trim($data['nama']),
-            'urutan' => (int) ($data['urutan'] ?? 0),
-            'updated_at' => now(),
-        ]);
-
-        return $this->back('program', "Pilar {$id} diperbarui.");
-    }
-
-    public function destroyPilar(string $id)
-    {
-        if (DB::table('ppm_program')->where('pilar_id', $id)->exists()) {
-            return $this->back('program', "Pilar {$id} masih berisi program. Hapus atau pindahkan programnya dulu.", true);
-        }
-        if (DB::table('survey_responses')->where('pilar_id', $id)->exists()) {
-            return $this->back('program', "Pilar {$id} sudah dipakai pada penilaian, jadi tidak dapat dihapus.", true);
-        }
-        DB::table('ppm_pilar')->where('id', $id)->delete();
-
-        return $this->back('program', "Pilar {$id} dihapus.");
-    }
-
     // ── Program ──────────────────────────────────────────────────────────
 
     public function storeProgram(Request $request)
     {
         $data = $request->validate([
-            'pilar_id' => ['required', Rule::exists('ppm_pilar', 'id')],
             'nama' => ['required', 'string', 'max:255'],
         ], $this->messages(), ['nama' => 'Nama program']);
 
-        $pilarId = $data['pilar_id'];
-        $id = $pilarId . '.' . ($this->maxSuffix(DB::table('ppm_program')->where('pilar_id', $pilarId)->pluck('id'), $pilarId . '.') + 1);
+        // ID program baru: PG1, PG2, ... (program lama tetap memakai ID-nya, mis. P1.1)
+        $id = 'PG' . ($this->maxSuffix(DB::table('ppm_program')->pluck('id'), 'PG') + 1);
         DB::table('ppm_program')->insert([
             'id' => $id,
-            'pilar_id' => $pilarId,
             'nama' => trim($data['nama']),
-            'urutan' => (int) DB::table('ppm_program')->where('pilar_id', $pilarId)->max('urutan') + 1,
+            'urutan' => (int) DB::table('ppm_program')->max('urutan') + 1,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
 
-        return $this->back('program', "Program {$id} ditambahkan.", false, "pilar-{$pilarId}");
+        return $this->back('program', "Program {$id} ditambahkan.", false, "program-{$id}");
     }
 
     public function updateProgram(Request $request, string $id)
@@ -235,23 +179,21 @@ class MasterPpmController extends Controller
             'urutan' => (int) ($data['urutan'] ?? 0),
             'updated_at' => now(),
         ]);
-        $pilarId = DB::table('ppm_program')->where('id', $id)->value('pilar_id');
 
-        return $this->back('program', "Program {$id} diperbarui.", false, "pilar-{$pilarId}");
+        return $this->back('program', "Program {$id} diperbarui.", false, "program-{$id}");
     }
 
     public function destroyProgram(string $id)
     {
-        $pilarId = DB::table('ppm_program')->where('id', $id)->value('pilar_id');
         if (DB::table('ppm_rincian')->where('program_id', $id)->exists()) {
-            return $this->back('program', "Program {$id} masih berisi rincian. Hapus rinciannya dulu.", true, "pilar-{$pilarId}");
+            return $this->back('program', "Program {$id} masih berisi rincian. Hapus rinciannya dulu.", true, "program-{$id}");
         }
         if (DB::table('survey_responses')->where('program_id', $id)->exists()) {
-            return $this->back('program', "Program {$id} sudah dipakai pada penilaian, jadi tidak dapat dihapus.", true, "pilar-{$pilarId}");
+            return $this->back('program', "Program {$id} sudah dipakai pada penilaian, jadi tidak dapat dihapus.", true, "program-{$id}");
         }
         DB::table('ppm_program')->where('id', $id)->delete();
 
-        return $this->back('program', "Program {$id} dihapus.", false, "pilar-{$pilarId}");
+        return $this->back('program', "Program {$id} dihapus.");
     }
 
     // ── Rincian ──────────────────────────────────────────────────────────
@@ -287,7 +229,6 @@ class MasterPpmController extends Controller
         abort_if(! $rincian, 404);
 
         $program = DB::table('ppm_program')->where('id', $rincian->program_id)->first();
-        $pilar = $program ? DB::table('ppm_pilar')->where('id', $program->pilar_id)->first() : null;
         $desa = DB::table('ppm_desa')->orderBy('urutan')->orderBy('nama')->get();
         $perusahaan = DB::table('ppm_perusahaan')->orderBy('urutan')->get();
         $pelaksana = DB::table('ppm_perusahaan')->where('kode', '!=', PpmCatalog::GRUP)->orderBy('urutan')->get();
@@ -307,7 +248,7 @@ class MasterPpmController extends Controller
         $penilai = array_filter(explode(',', (string) $rincian->penilai));
 
         return view('master-ppm.rincian', compact(
-            'rincian', 'program', 'pilar', 'desa', 'perusahaan', 'pelaksana', 'terpilih', 'lokasiLain', 'jumlahPenilaian', 'penilai'
+            'rincian', 'program', 'desa', 'perusahaan', 'pelaksana', 'terpilih', 'lokasiLain', 'jumlahPenilaian', 'penilai'
         ));
     }
 
@@ -381,9 +322,8 @@ class MasterPpmController extends Controller
     public function destroyRincian(string $id)
     {
         $programId = DB::table('ppm_rincian')->where('id', $id)->value('program_id');
-        $pilarId = DB::table('ppm_program')->where('id', $programId)->value('pilar_id');
         if (DB::table('survey_responses')->where('rincian_id', $id)->exists()) {
-            return $this->back('program', "Rincian {$id} sudah dipakai pada penilaian, jadi tidak dapat dihapus. Matikan \"Tampilkan di survei\" saja.", true, "pilar-{$pilarId}");
+            return $this->back('program', "Rincian {$id} sudah dipakai pada penilaian, jadi tidak dapat dihapus. Matikan \"Tampilkan di survei\" saja.", true, "program-{$programId}");
         }
 
         DB::transaction(function () use ($id) {
@@ -391,7 +331,7 @@ class MasterPpmController extends Controller
             DB::table('ppm_rincian')->where('id', $id)->delete();
         });
 
-        return $this->back('program', "Rincian {$id} dihapus.", false, "pilar-{$pilarId}");
+        return $this->back('program', "Rincian {$id} dihapus.", false, "program-{$programId}");
     }
 
     // ── JSON ─────────────────────────────────────────────────────────────
@@ -424,8 +364,8 @@ class MasterPpmController extends Controller
         }
 
         return $this->back('json', sprintf(
-            'Impor berhasil: %d desa, %d perusahaan, %d pilar, %d program, %d rincian.',
-            $summary['desa'], $summary['perusahaan'], $summary['pilar'], $summary['program'], $summary['rincian']
+            'Impor berhasil: %d desa, %d perusahaan, %d program, %d rincian.',
+            $summary['desa'], $summary['perusahaan'], $summary['program'], $summary['rincian']
         ));
     }
 

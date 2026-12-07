@@ -20,7 +20,7 @@ class EnsureAdminRole
                 return response()->json(['message' => 'Fitur ini hanya untuk admin.'], 403);
             }
 
-            return redirect('/rekapTotal?jenkel=1&usia=1&pekerjaan=1&pendidikan=1')
+            return redirect('/laporan-ikm')
                 ->with('akses_ditolak', 'Menu tersebut hanya dapat dibuka oleh akun Admin.');
         }
 

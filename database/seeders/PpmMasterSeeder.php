@@ -9,7 +9,7 @@ use Illuminate\Database\Seeder;
  * Mengisi master data PPM dari database/data/klasifikasi_ppm_bayan.json.
  *
  * PERHATIAN: setelah master data diubah lewat menu "Master Data PPM",
- * menjalankan seeder ini akan MENIMPA pilar/program/rincian dengan isi file JSON.
+ * menjalankan seeder ini akan MENIMPA program/rincian dengan isi file JSON.
  * Desa dicocokkan lewat nama sehingga ID desa (dan penilaian yang sudah ada) tetap aman.
  *
  *   php artisan db:seed --class=PpmMasterSeeder

@@ -134,41 +134,46 @@ class AkunSurveyorTest extends TestCase
 
     public function test_penginput_tercatat_dan_tampil(): void
     {
-        $s = $this->akun('surveyor', ['name' => 'Budi Surveyor']);
-        $desa = (int) DB::table('ppm_desa')->where('nama', 'Long Beleh Modang')->value('id');
-        $payload = ['client_uuid' => 'uji-' . uniqid(), 'tanggal' => '2031-01-01', 'desa_id' => $desa, 'rincian_id' => 'P5.1.2',
-            'perusahaan_jawaban' => 'TA', 'jenis_responden' => 'Aparat Desa', 'nama' => 'Responden Uji Penginput', 'jenkel' => 'Perempuan',
-            'usia' => 41, 'pendidikan' => 'SMP', 'pekerjaan' => 'Lainnya'];
-        foreach (range(1, 9) as $i) {
-            $payload["u{$i}"] = 3;
+        if (! \App\Support\IkmMaster::isReady()) {
+            $this->markTestSkipped('Master IKM v2 belum diimpor (php artisan ikm:master).');
         }
-        $payload['tanggal'] = '2026-03-01';
+
+        $s = $this->akun('surveyor', ['name' => 'Budi Surveyor']);
+        $desa = (int) DB::table('ppm_desa')->where('nama', 'Gunung Sari')->value('id');
+        $payload = ['client_uuid' => 'uji-' . uniqid(), 'tanggal' => '2026-03-01', 'perusahaan_kode' => 'TA', 'desa_id' => $desa,
+            'nama_responden' => 'Responden Uji Penginput', 'usia' => 41, 'jenis_kelamin' => 'Perempuan', 'pekerjaan' => 'Petani',
+            'penerima_manfaat' => 'Tidak', 'kategori' => ['Infrastruktur'], 'rincian' => ['R085'],
+            'c1' => 'Tidak Tahu', 'c1_isian' => 'Belum ada sosialisasi'];
+        foreach (range(1, 9) as $i) {
+            $payload["b{$i}"] = 3;
+        }
 
         $res = $this->sebagai($s)->postJson('/admin/responden', $payload)->assertCreated();
         $this->assertStringContainsString('Budi Surveyor', $res->json('data.penginput'));
-        $row = DB::table('survey_responses')->where('id', $res->json('data.id'))->first();
+        $row = DB::table('ppm_kuesioner')->where('id', $res->json('data.id'))->first();
         $this->assertSame($s->id, (int) $row->input_oleh);
         $this->assertSame('input_admin', $row->sumber_input);
 
         // Penginput mengubah datanya sendiri: penginput tetap
-        $this->sebagai($s)->putJson('/admin/responden/' . $row->id, ['perusahaan_jawaban' => 'TJ'] + $payload)->assertOk();
-        $this->assertSame($s->id, (int) DB::table('survey_responses')->where('id', $row->id)->value('input_oleh'));
+        $this->sebagai($s)->putJson('/admin/responden/' . $row->id, ['pekerjaan' => 'Pedagang'] + $payload)->assertOk();
+        $this->assertSame($s->id, (int) DB::table('ppm_kuesioner')->where('id', $row->id)->value('input_oleh'));
 
-        // Akun lain tidak melihat / mengubah data ini di Input Responden (tetap terlihat di Resume)
+        // Akun lain tidak melihat / mengubah data ini di Input Kuesioner (tetap terlihat di Data Kuesioner)
         $admin = $this->akun('admin');
         $this->sebagai($admin)->putJson('/admin/responden/' . $row->id, $payload)->assertNotFound();
         $ids = collect($this->sebagai($admin)->getJson('/admin/responden?q=Responden+Uji+Penginput')->json('data'))->pluck('id');
         $this->assertNotContains($row->id, $ids);
 
-        // Resume: kolom & filter penginput, detail
-        $this->sebagai($admin)->get('/rekapTotal?jenkel=1&usia=1&pekerjaan=1&pendidikan=1&Tahun=2026&penginput=' . $s->id)
-            ->assertOk()->assertSee('Responden Uji Penginput')->assertSee('DIINPUT');
-        $this->sebagai($admin)->get('/rekapTotal?Tahun=2026&penginput=survei')->assertOk()->assertDontSee('Responden Uji Penginput');
-        $this->sebagai($admin)->get(route('rekapTotal.show', $row->id))->assertOk()->assertSee('Budi Surveyor · Input Responden');
+        // Data Kuesioner: filter penginput dan detail
+        $this->sebagai($admin)->get('/kuesioner?tahun=semua&penginput=' . $s->id)
+            ->assertOk()->assertSee('Responden Uji Penginput')->assertSee('Budi Surveyor');
+        $this->sebagai($admin)->get(route('kuesioner.show', $row->id))->assertOk()->assertSee('Budi Surveyor');
+        $this->sebagai($admin)->get('/akun')->assertOk()->assertSee('penginput=' . $s->id, false);
 
         // Survei online -> sumber "survei" tanpa akun
-        $this->post('/skm', array_diff_key($payload, ['client_uuid' => 1, 'tanggal' => 1]) + ['desa_id' => $desa])->assertRedirect('/terimakasih');
-        $this->assertSame('survei', DB::table('survey_responses')->where('nama', 'Responden Uji Penginput')->whereNull('input_oleh')->value('sumber_input'));
+        $this->post('/skm', array_diff_key($payload, ['client_uuid' => 1, 'tanggal' => 1]))->assertRedirect('/terimakasih');
+        $this->assertSame('survei', DB::table('ppm_kuesioner')->where('nama_responden', 'Responden Uji Penginput')
+            ->whereNull('input_oleh')->value('sumber_input'));
     }
 
     public function test_filament_hanya_admin(): void

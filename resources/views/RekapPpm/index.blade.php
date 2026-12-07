@@ -100,8 +100,8 @@
             </div>
         </div>
 
-        {{-- Per desa / pilar / program / rincian --}}
-        @foreach ([['Per Desa', $perDesa], ['Per Pilar', $perPilar], ['Per Program', $perProgram], ['Per Rincian Program', $perRincian]] as [$judul, $rows])
+        {{-- Per desa / program / rincian --}}
+        @foreach ([['Per Desa', $perDesa], ['Per Program', $perProgram], ['Per Rincian Program', $perRincian]] as [$judul, $rows])
             <details class="rounded-xl border border-orange-200 p-4" {{ $loop->first ? 'open' : '' }}>
                 <summary class="font-extrabold text-gray-900 cursor-pointer">{{ $judul }}</summary>
                 <div class="overflow-x-auto mt-2">

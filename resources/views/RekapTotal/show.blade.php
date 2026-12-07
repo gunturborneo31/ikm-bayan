@@ -64,7 +64,6 @@
             <div class="rounded-xl border border-orange-200 p-4">
                 <h3 class="font-extrabold text-gray-900 mb-2">Program yang Dinilai</h3>
                 <dl class="grid grid-cols-[140px_1fr] gap-y-1.5 text-sm">
-                    <dt class="text-gray-500">Pilar</dt><dd class="font-semibold">{{ $tampil($detail['pilar']) }}</dd>
                     <dt class="text-gray-500">Program</dt><dd class="font-semibold">{{ $tampil($detail['program']) }}</dd>
                     <dt class="text-gray-500">Rincian</dt><dd class="font-semibold">{{ $tampil($detail['rincian']) }}</dd>
                     <dt class="text-gray-500">Jawaban responden</dt>

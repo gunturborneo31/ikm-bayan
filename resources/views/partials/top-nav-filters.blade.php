@@ -2,25 +2,20 @@
     $routeBase = $routeBase ?? '/';
     $brandTitle = $brandTitle ?? 'E-SKM PPM Bayan Group';
     $subtitle = $subtitle ?? null;
-    $showBagian = $showBagian ?? false;
     $showHomeButton = $showHomeButton ?? false;
     $showAdminButton = $showAdminButton ?? true;
     $homeHref = $homeHref ?? '/';
     $adminHref = $adminHref ?? '/login';
 
-    // Filter tahunan: Tahun + Pilar (tanpa triwulan)
+    // Filter tahunan: Tahun + Perusahaan (tanpa triwulan)
     $selectedYear = $selectedYear ?? \App\Support\SurveyFilter::year();
     $yearOptions = $yearOptions ?? \App\Support\SurveyFilter::years();
-    $bagianOptions = $bagianOptions ?? \App\Support\SurveyFilter::pilarOptions();
-    $selectedBagian = $selectedBagian ?? \App\Support\SurveyFilter::selectedPilar();
-    $bagianQuery = $bagianQuery ?? (\App\Support\SurveyFilter::isAllPilar() ? '' : \App\Support\SurveyFilter::pilarCsv());
-    $bagianChipLabel = count($selectedBagian) >= count($bagianOptions) ? 'Semua pilar' : count($selectedBagian) . ' pilar';
     $showPerusahaan = $showPerusahaan ?? true;
-    $perusahaanOptions = \App\Support\SurveyFilter::perusahaanOptions();
-    $selectedPerusahaan = \App\Support\SurveyFilter::selectedPerusahaan();
+    $perusahaanOptions = $perusahaanOptions ?? \App\Support\SurveyFilter::perusahaanOptions();
+    $selectedPerusahaan = array_key_exists('selectedPerusahaan', get_defined_vars()) ? $selectedPerusahaan : \App\Support\SurveyFilter::selectedPerusahaan();
     // URL dengan filter aktif; $params menimpa nilai yang sedang dipilih.
     $navUrl = fn (array $params) => $routeBase . '?' . http_build_query(array_filter(
-        $params + ['Tahun' => $selectedYear, 'bagian' => $bagianQuery, 'perusahaan' => $selectedPerusahaan],
+        $params + ['Tahun' => $selectedYear, 'perusahaan' => $selectedPerusahaan],
         fn ($v) => $v !== null && $v !== ''
     ));
 
@@ -111,31 +106,6 @@
                 </div>
             @endif
 
-            @if ($showBagian)
-                <div class="filter-inline">
-                    <span class="filter-inline-label">Pilar</span>
-                    <details class="filter-chip min-w-[100px]">
-                        <summary>
-                            <span class="material-symbols-outlined text-[#FF8800] text-[16px]">tune</span>
-                            <span class="filter-chip-value">{{ $bagianChipLabel }}</span>
-                            <span class="material-symbols-outlined filter-chip-caret">expand_more</span>
-                        </summary>
-                        <div class="filter-menu bagian-menu">
-                            <div class="max-h-64 overflow-auto space-y-2 pr-1">
-                                @foreach ($bagianOptions as $value => $label)
-                                    <label class="flex items-center gap-2 text-[12px] text-slate-700">
-                                        <input type="checkbox" class="bagian-checkbox rounded border-slate-300" value="{{ $value }}" {{ in_array($value, $selectedBagian, true) ? 'checked' : '' }}>
-                                        <span>{{ $label }}</span>
-                                    </label>
-                                @endforeach
-                            </div>
-                            <button type="button" id="applyBagian"
-                                data-route="{{ $routeBase }}" data-tahun="{{ $selectedYear }}" data-perusahaan="{{ $selectedPerusahaan }}"
-                                class="mt-3 w-full bg-[#FF8800] text-white text-[11px] font-black py-2 rounded-lg hover:opacity-95 transition-opacity">Terapkan Filter</button>
-                        </div>
-                    </details>
-                </div>
-            @endif
         </div>
 
         <div class="flex items-center gap-3">
@@ -158,23 +128,3 @@
     </div>
 </nav>
 
-<script>
-    // Terapkan pilihan pilar; tahun tetap dipertahankan. Semua pilar = tanpa parameter bagian.
-    (function () {
-        const btn = document.getElementById('applyBagian');
-        if (!btn) return;
-        btn.addEventListener('click', function () {
-            const boxes = Array.from(document.querySelectorAll('.bagian-checkbox'));
-            const checked = boxes.filter((cb) => cb.checked).map((cb) => cb.value);
-            if (checked.length === 0) {
-                alert('Silakan pilih minimal satu pilar.');
-                return;
-            }
-            const params = new URLSearchParams({ Tahun: btn.dataset.tahun });
-            if (checked.length < boxes.length) params.set('bagian', checked.join(','));
-            if (btn.dataset.perusahaan) params.set('perusahaan', btn.dataset.perusahaan);
-            if (window.showPageLoading) window.showPageLoading();
-            window.location.href = btn.dataset.route + '?' + params.toString();
-        });
-    })();
-</script>

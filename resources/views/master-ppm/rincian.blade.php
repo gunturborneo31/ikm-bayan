@@ -14,7 +14,7 @@
         }
         return isset($terpilih[$kode][$desaId]);
     };
-    $backUrl = route('master-ppm.index', ['tab' => 'program']) . ($pilar ? '#pilar-' . $pilar->id : '');
+    $backUrl = route('master-ppm.index', ['tab' => 'program']) . ($program ? '#program-' . $program->id : '');
 @endphp
 
 @section('content')
@@ -25,7 +25,7 @@
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
                 <a href="{{ $backUrl }}" class="js-admin-nav text-sm font-bold text-orange-700 hover:underline">← Kembali ke Master Data PPM</a>
-                <p class="text-xs font-black tracking-widest text-orange-700 mt-1">{{ $pilar->nama ?? '-' }} › {{ $program->nama ?? '-' }}</p>
+                <p class="text-xs font-black tracking-widest text-orange-700 mt-1">{{ $program->nama ?? '-' }}</p>
                 <h2 class="text-lg font-extrabold text-gray-900">Rincian {{ $rincian->id }}</h2>
                 <p class="text-xs text-gray-500">{{ $jumlahPenilaian }} penilaian sudah tersimpan untuk rincian ini.</p>
             </div>

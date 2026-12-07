@@ -4,7 +4,7 @@ error_reporting(0);
 
 
 
-// Filter tahunan (Tahun + Pilar). Satu responden dihitung sekali walau menilai beberapa program.
+// Filter tahunan (Tahun + Perusahaan). Satu responden dihitung sekali walau menilai beberapa program.
 $baseQuery = \App\Support\SurveyFilter::respondenQuery();
 
 $jenkelAgg = (clone $baseQuery)
@@ -144,7 +144,6 @@ $sections = [
 @include('partials.top-nav-filters', [
     'routeBase' => '/dashboard',
     'brandTitle' => 'E-SKM PPM Bayan Group',
-    'showBagian' => true,
     'showHomeButton' => true,
     'showAdminButton' => false,
     'enableLoadingNav' => true,

@@ -2,43 +2,38 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\NilaiUnsur;
-use App\Support\BagianOptions;
-use App\Support\PpmCatalog;
-use App\Support\SurveyOptions;
+use App\Models\Kuesioner;
+use App\Services\KuesionerService;
+use App\Support\Akses;
+use App\Support\IkmKuesioner;
+use App\Support\IkmMaster;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 
 /**
- * Admin page for entering respondent data by hand.
- * The page works offline: it keeps entries on the device and sends them
- * to the JSON endpoints below once the connection is back.
+ * Input kuesioner IKM v2 oleh petugas (admin/surveyor).
  *
- * Alurnya sama dengan survei publik: desa -> program -> rincian -> perusahaan
- * pelaksana (atau "Tidak tahu") -> identitas -> 9 unsur. Perusahaan yang dinilai
- * ditentukan dengan aturan yang sama (PpmCatalog::attribute).
+ * Halaman bisa dipakai offline: isian disimpan di perangkat lalu dikirim ke
+ * endpoint JSON di bawah saat koneksi kembali. client_uuid mencegah data dobel
+ * bila pengiriman diulang.
+ *
+ * Isian dan aturannya sama dengan survei publik (KuesionerService):
+ * A1-A8, B1-B9 (alasan wajib untuk jawaban negatif), C1, ditambah tanggal survei.
  */
 class AdminRespondenController extends Controller
 {
     /** Pilihan jumlah baris per halaman; yang pertama dipakai sebagai default. */
     private const PER_PAGE = [10, 25, 50];
 
-    private const IDENTITAS = ['nama', 'nohp', 'alamat', 'jenkel', 'usia', 'pendidikan', 'pekerjaan', 'jenis_responden', 'saran'];
+    public function __construct(private KuesionerService $service)
+    {
+    }
 
     public function page()
     {
         return view('admin.input-responden', [
-            'catalog' => $this->allowedCatalog(),
-            'tidakTahu' => PpmCatalog::TIDAK_TAHU,
-            'jenkelOptions' => SurveyOptions::JENKEL,
-            'usiaOptions' => SurveyOptions::USIA,
-            'pendidikanOptions' => SurveyOptions::PENDIDIKAN,
-            'pekerjaanOptions' => SurveyOptions::PEKERJAAN,
-            'jenisRespondenOptions' => SurveyOptions::JENIS_RESPONDEN,
+            'pertanyaan' => IkmKuesioner::forForm(),
+            'master' => IkmMaster::forForm(),
         ]);
     }
 
@@ -48,27 +43,23 @@ class AdminRespondenController extends Controller
         return response()->json(['token' => csrf_token()]);
     }
 
-    /**
-     * Satu halaman daftar (default 10 baris). Data hanya dimuat per halaman saat dibuka,
-     * tidak sekaligus semuanya.
-     */
+    /** Satu halaman daftar (default 10 baris), dimuat hanya saat halaman itu dibuka. */
     public function index(Request $request): JsonResponse
     {
         $perPage = (int) $request->query('per_page', self::PER_PAGE[0]);
         $perPage = in_array($perPage, self::PER_PAGE, true) ? $perPage : self::PER_PAGE[0];
 
-        $query = $this->scopedQuery()->orderByDesc('created_at')->orderByDesc('id');
+        $query = $this->scopedQuery()->with(['jawaban', 'program'])
+            ->orderByDesc('tanggal')->orderByDesc('id');
 
         if ($search = trim((string) $request->query('q'))) {
-            $query->where(function ($q) use ($search) {
-                $q->where('nama', 'like', "%{$search}%")->orWhere('nohp', 'like', "%{$search}%");
-            });
+            $query->where('nama_responden', 'like', "%{$search}%");
         }
 
         $page = $query->paginate($perPage);
 
         return response()->json([
-            'data' => collect($page->items())->map(fn ($row) => $this->present($row)),
+            'data' => collect($page->items())->map(fn ($k) => $this->service->present($k)),
             'meta' => [
                 'current_page' => $page->currentPage(),
                 'last_page' => $page->lastPage(),
@@ -82,199 +73,57 @@ class AdminRespondenController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $data = $this->validated($request);
+        $clientUuid = substr(trim((string) $request->input('client_uuid')), 0, 36) ?: null;
 
-        // Retried sync after a dropped connection: return the record we already have.
-        if (! empty($data['client_uuid'])) {
-            $existing = NilaiUnsur::query()->where('client_uuid', $data['client_uuid'])->first();
-            if ($existing) {
-                return response()->json(['data' => $this->present($existing), 'duplicate' => true]);
-            }
+        // Kiriman ulang setelah koneksi putus: kembalikan data yang sudah ada.
+        if ($clientUuid && ($existing = Kuesioner::query()->where('client_uuid', $clientUuid)->first())) {
+            return response()->json(['data' => $this->service->present($existing), 'duplicate' => true]);
         }
 
-        $record = new NilaiUnsur();
-        $this->fill($record, $data);
-        $record->client_uuid = $data['client_uuid'] ?? null;
-        $record->save();
+        $data = $this->service->validate($request->all(), true);
+        $kuesioner = $this->service->save($data, null, [
+            'client_uuid' => $clientUuid,
+            'input_oleh' => Akses::userId(),
+            'sumber_input' => 'input_admin',
+        ]);
 
-        return response()->json(['data' => $this->present($record)], 201);
+        return response()->json(['data' => $this->service->present($kuesioner)], 201);
     }
 
     public function update(Request $request, int $id): JsonResponse
     {
-        $record = $this->scopedQuery()->find($id);
-        if (! $record) {
+        $kuesioner = $this->scopedQuery()->find($id);
+        if (! $kuesioner) {
             return response()->json(['message' => 'Data tidak ditemukan di sistem (mungkin sudah dihapus).'], 404);
         }
 
-        $this->fill($record, $this->validated($request));
-        $record->save();
+        // Penginput asli tidak diganti saat data diubah
+        $kuesioner = $this->service->save($this->service->validate($request->all(), true), $kuesioner);
 
-        return response()->json(['data' => $this->present($record)]);
+        return response()->json(['data' => $this->service->present($kuesioner)]);
     }
 
     public function destroy(int $id): JsonResponse
     {
-        $record = $this->scopedQuery()->find($id);
-        if ($record) {
-            $record->delete();
-        }
+        $this->scopedQuery()->find($id)?->delete();
 
-        // Already gone counts as success: the goal (record removed) is met.
+        // Sudah tidak ada juga dianggap berhasil: tujuannya (data terhapus) tercapai.
         return response()->json(['deleted' => true]);
-    }
-
-    private function validated(Request $request): array
-    {
-        $catalog = $this->allowedCatalog();
-
-        $rules = [
-            'client_uuid' => ['nullable', 'string', 'max:36'],
-            'responden_uuid' => ['nullable', 'string', 'max:36'],
-            'tanggal' => ['required', 'date', 'before_or_equal:today'],
-            'desa_id' => ['required', 'integer', Rule::in(array_keys($catalog['desa']))],
-            'rincian_id' => ['required', 'string', Rule::in(array_keys($catalog['rincian']))],
-            'perusahaan_jawaban' => ['required', 'string', 'max:12'],
-            'jenis_responden' => ['required', Rule::in(SurveyOptions::JENIS_RESPONDEN)],
-            'nama' => ['required', 'string', 'max:150'],
-            'nohp' => ['nullable', 'string', 'max:16'],
-            'alamat' => ['nullable', 'string', 'max:300'],
-            'jenkel' => ['required', Rule::in(SurveyOptions::JENKEL)],
-            'usia' => ['required', Rule::in(array_keys(SurveyOptions::USIA))],
-            'pendidikan' => ['required', Rule::in(SurveyOptions::PENDIDIKAN)],
-            'pekerjaan' => ['required', Rule::in(SurveyOptions::PEKERJAAN)],
-            'saran' => ['nullable', 'string', 'max:600'],
-        ];
-        foreach (range(1, 9) as $i) {
-            $rules["u{$i}"] = ['required', 'integer', 'between:1,4'];
-        }
-
-        $attributes = [
-            'tanggal' => 'Tanggal survei', 'desa_id' => 'Desa', 'rincian_id' => 'Rincian program',
-            'perusahaan_jawaban' => 'Perusahaan pelaksana', 'jenis_responden' => 'Jenis responden',
-            'nohp' => 'No. HP', 'jenkel' => 'Jenis kelamin',
-        ];
-        foreach (range(1, 9) as $i) {
-            $attributes["u{$i}"] = "Unsur {$i}";
-        }
-
-        $data = $request->validate($rules, [
-            'required' => ':attribute wajib diisi.',
-            'tanggal.before_or_equal' => 'Tanggal survei tidak boleh melebihi hari ini.',
-            'date' => ':attribute bukan tanggal yang valid.',
-            'in' => ':attribute tidak valid.',
-            'between' => ':attribute harus bernilai 1 sampai 4.',
-            'integer' => ':attribute harus berupa angka.',
-            'max' => ':attribute terlalu panjang.',
-        ], $attributes);
-
-        // Perusahaan harus pelaksana rincian ini di desa tersebut (atau "Tidak tahu")
-        $atribusi = PpmCatalog::attribute($data['rincian_id'], (int) $data['desa_id'], $data['perusahaan_jawaban']);
-        if ($atribusi === null) {
-            throw ValidationException::withMessages([
-                'perusahaan_jawaban' => 'Perusahaan pelaksana tidak sesuai dengan program di desa ini.',
-            ]);
-        }
-
-        return $data + $atribusi;
-    }
-
-    private function fill(NilaiUnsur $record, array $data): void
-    {
-        $date = Carbon::parse($data['tanggal']);
-        // Keep the time of day of the original entry (or now) so ordering stays sensible.
-        $time = $record->created_at ? Carbon::parse($record->created_at) : now();
-        $record->created_at = $date->setTime($time->hour, $time->minute, $time->second);
-        $record->tahun = (int) $date->format('Y');
-
-        $programId = PpmCatalog::rincian()[$data['rincian_id']]['program_id'];
-        $pilarId = PpmCatalog::program()[$programId]['pilar_id'];
-
-        $record->desa_id = (int) $data['desa_id'];
-        $record->pilar_id = $pilarId;
-        $record->program_id = $programId;
-        $record->rincian_id = $data['rincian_id'];
-        $record->jenisPelayanan = PpmCatalog::pilar()[$pilarId]['kode'] ?? null;
-        $record->perusahaan_jawaban = $data['perusahaan_jawaban'];
-        $record->perusahaan_dinilai = $data['perusahaan_dinilai'];
-        $record->sumber_atribusi = $data['sumber_atribusi'];
-        $record->perusahaan_opsi = $data['perusahaan_opsi'];
-        // Responden yang sama (nilai program lain) berbagi responden_uuid
-        $record->responden_uuid = $data['responden_uuid'] ?? $record->responden_uuid ?? (string) Str::uuid();
-
-        // Penginput dicatat saat data dibuat; mengubah data tidak mengganti penginput aslinya
-        if (! $record->exists) {
-            $record->input_oleh = \App\Support\Akses::userId();
-            $record->sumber_input = 'input_admin';
-        }
-
-        foreach (self::IDENTITAS as $field) {
-            $record->{$field} = $data[$field] ?? null;
-        }
-        foreach (range(1, 9) as $i) {
-            $record->{"u{$i}"} = (int) $data["u{$i}"];
-        }
-    }
-
-    private function present(NilaiUnsur $row): array
-    {
-        $out = [
-            'id' => $row->id,
-            'client_uuid' => $row->client_uuid,
-            'responden_uuid' => $row->responden_uuid,
-            'tanggal' => $row->created_at ? Carbon::parse($row->created_at)->format('Y-m-d') : null,
-            'desa_id' => $row->desa_id,
-            'program_id' => $row->program_id,
-            'rincian_id' => $row->rincian_id,
-            'perusahaan_jawaban' => $row->perusahaan_jawaban,
-            'perusahaan_dinilai' => $row->perusahaan_dinilai,
-            'penginput' => \App\Support\Akses::penginputLabel($row->input_oleh, $row->sumber_input),
-            'updated_at' => $row->updated_at ? Carbon::parse($row->updated_at)->toIso8601String() : null,
-        ];
-        foreach (self::IDENTITAS as $field) {
-            $out[$field] = $row->{$field};
-        }
-        foreach (range(1, 9) as $i) {
-            $out["u{$i}"] = $row->{"u{$i}"};
-        }
-
-        return $out;
-    }
-
-    /** Kode pilar yang boleh diinput admin ini, berdasarkan role saat login. */
-    private function allowedPilarCodes(): array
-    {
-        return BagianOptions::codesForRole(session('keterangan', 'admin'));
-    }
-
-    /** Katalog survei (desa, program, rincian, perusahaan) yang dibatasi pilar milik admin. */
-    private function allowedCatalog(): array
-    {
-        return PpmCatalog::forRole(session('keterangan', 'admin'));
     }
 
     /**
      * Data yang terlihat (dan boleh diubah/dihapus) di halaman ini:
-     * - data yang diinput akun ini sendiri, dan
-     * - data tanpa keterangan penginput (survei online / data lama) untuk semua akun.
-     * Data yang diinput akun lain tidak ditampilkan.
-     * Admin dengan role terbatas pilar juga hanya melihat pilarnya.
+     * data yang diinput akun ini sendiri, dan data tanpa penginput (survei online).
      */
     private function scopedQuery()
     {
-        $userId = \App\Support\Akses::userId();
-        $query = NilaiUnsur::query()->where(function ($q) use ($userId) {
+        $userId = Akses::userId();
+
+        return Kuesioner::query()->where(function ($q) use ($userId) {
             $q->whereNull('input_oleh');
             if ($userId) {
                 $q->orWhere('input_oleh', $userId);
             }
         });
-        $allowed = $this->allowedPilarCodes();
-
-        if (count($allowed) < count(BagianOptions::codes())) {
-            $query->whereIn('jenisPelayanan', $allowed);
-        }
-
-        return $query;
     }
 }

@@ -39,13 +39,13 @@ class LaporanSkmTest extends TestCase
     public function test_laporan_mengikuti_filter_dan_aman_untuk_karakter_khusus(): void
     {
         // Tahun 2031 dipakai khusus test agar tidak tercampur data asli / dummy
-        DB::table('survey_responses')->insert($this->row(['jenisPelayanan' => 'sosial', 'perusahaan_dinilai' => 'TA',
+        DB::table('survey_responses')->insert($this->row(['perusahaan_dinilai' => 'TA',
             'saran' => 'Jalan & jembatan <rusak> "segera"']));
 
-        $text = $this->documentXml('/export?Tahun=2031&perusahaan=TA&bagian=sosial');
+        $text = $this->documentXml('/export?Tahun=2031&perusahaan=TA');
 
-        $this->assertStringContainsString('TA · Tabang Alas', $text);
-        $this->assertStringContainsString('Sosial &amp; Budaya', $text);
+        $this->assertStringContainsString('TA · ' . DB::table('ppm_perusahaan')->where('kode', 'TA')->value('nama'), $text);
+        $this->assertStringNotContainsString('Pilar', $text);
         $this->assertStringContainsString('Jalan &amp; jembatan &lt;rusak&gt;', $text);
         $this->assertStringContainsString('BAB IV', $text);
         $this->assertStringNotContainsString('Mahakam Ulu', $text);
@@ -54,10 +54,10 @@ class LaporanSkmTest extends TestCase
 
     public function test_laporan_tanpa_data(): void
     {
-        // Ada data 2031 untuk pilar pendidikan, tetapi tidak untuk pilar sosial
-        DB::table('survey_responses')->insert($this->row(['jenisPelayanan' => 'pendidikan', 'perusahaan_dinilai' => 'FSP']));
+        // Ada data 2031 untuk FSP, tetapi tidak untuk TA
+        DB::table('survey_responses')->insert($this->row(['perusahaan_dinilai' => 'FSP']));
 
-        $text = $this->documentXml('/export?Tahun=2031&bagian=sosial');
+        $text = $this->documentXml('/export?Tahun=2031&perusahaan=TA');
 
         $this->assertStringContainsString('Belum ada data penilaian', $text);
     }

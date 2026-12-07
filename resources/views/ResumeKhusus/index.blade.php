@@ -7,7 +7,6 @@ $startDate = \App\Support\SurveyFilter::year() . '-01-01';
 $endDate = \App\Support\SurveyFilter::year() . '-12-31';
 
 
-$terms = \App\Support\SurveyFilter::selectedPilar();
 
 $indexTu = ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8', 'u9'];
 if($_GET['Tahun']=='2024'){

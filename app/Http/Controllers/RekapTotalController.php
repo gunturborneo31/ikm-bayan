@@ -16,9 +16,8 @@ class RekapTotalController extends Controller
     {
                error_reporting(0);
 
-        // Filter tahunan (Tahun + Pilar); view masih membaca $_GET, jadi isi dengan nilai yang sudah divalidasi.
+        // Filter tahunan; view masih membaca $_GET, jadi isi dengan nilai yang sudah divalidasi.
         $_GET['Tahun'] = \App\Support\SurveyFilter::year();
-        $_GET['bagian'] = \App\Support\SurveyFilter::pilarCsv();
 
         $query = \App\Support\SurveyFilter::query();
 
@@ -47,14 +46,14 @@ class RekapTotalController extends Controller
             ->selectRaw('COUNT(*) as n, ' . implode(', ', array_map(fn ($i) => "COALESCE(SUM(u{$i}),0) as u{$i}", range(1, 9))))
             ->first();
 
-        // Nama untuk kolom desa, pilar dan rincian program
+        // Nama untuk kolom desa, program dan rincian program
         $desaNames = Schema::hasTable('ppm_desa') ? DB::table('ppm_desa')->pluck('nama', 'id')->all() : [];
-        $pilarNames = \App\Support\BagianOptions::codeNameMap();
+        $programNames = Schema::hasTable('ppm_program') ? DB::table('ppm_program')->pluck('nama', 'id')->all() : [];
         $rincianNames = Schema::hasTable('ppm_rincian') ? DB::table('ppm_rincian')->pluck('nama', 'id')->all() : [];
 
         $akunOptions = DB::table('users')->orderBy('name')->pluck('name', 'id')->all();
 
-        return view('RekapTotal.index', compact('selects', 'totals', 'desaNames', 'pilarNames', 'rincianNames', 'penginput', 'akunOptions'));
+        return view('RekapTotal.index', compact('selects', 'totals', 'desaNames', 'programNames', 'rincianNames', 'penginput', 'akunOptions'));
     }
 
     /**
@@ -73,8 +72,6 @@ class RekapTotalController extends Controller
 
         $detail = [
             'desa' => $data->desa_id ? DB::table('ppm_desa')->where('id', $data->desa_id)->value('nama') : null,
-            'pilar' => $nama('ppm_pilar', $data->pilar_id)
-                ?? \App\Support\BagianOptions::codeNameMap()[$data->jenisPelayanan] ?? $data->jenisPelayanan,
             'program' => $nama('ppm_program', $data->program_id),
             'rincian' => $nama('ppm_rincian', $data->rincian_id),
             'grup' => $data->rincian_id ? (bool) DB::table('ppm_rincian')->where('id', $data->rincian_id)->value('dinilai_sebagai_grup') : false,

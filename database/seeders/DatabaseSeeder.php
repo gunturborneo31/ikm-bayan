@@ -21,5 +21,10 @@ class DatabaseSeeder extends Seeder
         if (! \Illuminate\Support\Facades\DB::table('ppm_rincian')->exists()) {
             $this->call(PpmMasterSeeder::class);
         }
+
+        // Master kuesioner IKM v2 (perusahaan -> desa -> rincian A8)
+        if (! \Illuminate\Support\Facades\DB::table('ppm_perusahaan_desa')->exists()) {
+            $this->call(IkmMasterSeeder::class);
+        }
     }
 }

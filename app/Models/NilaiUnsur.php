@@ -80,7 +80,6 @@ class NilaiUnsur extends Model
             'responden_uuid',
             'jenis_responden',
             'desa_id',
-            'pilar_id',
             'program_id',
             'rincian_id',
             'perusahaan_jawaban',

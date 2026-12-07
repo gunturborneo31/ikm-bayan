@@ -2,131 +2,64 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\NilaiUnsur;
-use App\Support\PpmCatalog;
-use App\Support\SurveyOptions;
+use App\Services\KuesionerService;
+use App\Support\IkmKuesioner;
+use App\Support\IkmMaster;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 
 /**
- * Survei publik PPM Bayan.
+ * Survei publik IKM PPM Bayan (kuesioner v2).
  *
- * Satu kiriman = satu penilaian (satu rincian program). Identitas responden
- * disimpan di session, jadi responden yang sama bisa langsung menilai
- * program lain tanpa mengisi ulang identitas.
+ * Satu kiriman = satu kuesioner = 1 responden x 1 desa x 1 perusahaan.
+ * Urutan isian mengikuti daftar pertanyaan v2: A1-A8, B1-B9, C1.
+ *
+ * Setelah mengirim, identitas (A3-A7) dan desa disimpan di session sehingga
+ * responden yang sama bisa langsung mengisi kuesioner untuk perusahaan lain
+ * di desanya tanpa mengetik ulang identitas.
  */
 class PpmSurveyController extends Controller
 {
-    public const SESSION_KEY = 'ppm_responden';
+    public const SESSION_KEY = 'ikm_responden';
 
-    private const IDENTITAS = ['nama', 'nohp', 'alamat', 'jenkel', 'usia', 'pendidikan', 'pekerjaan', 'jenis_responden'];
+    private const IDENTITAS = ['nama_responden', 'usia', 'jenis_kelamin', 'pekerjaan', 'penerima_manfaat'];
 
     public function show(Request $request)
     {
+        $responden = $request->session()->get(self::SESSION_KEY);
+
+        // Prefill hanya untuk "isi lagi untuk perusahaan lain" (?lanjut=1)
+        $prefill = null;
+        if ($responden && $request->boolean('lanjut')) {
+            $prefill = array_intersect_key($responden, array_flip([...self::IDENTITAS, 'desa_id']));
+        }
+
         return view('skm', [
-            'catalog' => PpmCatalog::forSurvey(),
-            'responden' => $request->session()->get(self::SESSION_KEY),
-            'jenisRespondenOptions' => SurveyOptions::JENIS_RESPONDEN,
-            'tidakTahu' => PpmCatalog::TIDAK_TAHU,
+            'pertanyaan' => IkmKuesioner::forForm(),
+            'master' => IkmMaster::forForm(),
+            'prefill' => $prefill,
+            'sudah' => $prefill ? ($responden['sudah'] ?? []) : [],
         ]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request, KuesionerService $service)
     {
-        $responden = $request->session()->get(self::SESSION_KEY);
-        $lanjutan = $responden && $request->boolean('lanjutan');
+        $data = $service->validate($request->all());
+        $service->save($data, null, ['sumber_input' => 'survei']);
 
-        $rules = [
-            'desa_id' => ['required', 'integer', Rule::in(array_keys(PpmCatalog::desa()))],
-            'rincian_id' => ['required', 'string', Rule::in(array_keys(PpmCatalog::rincian()))],
-            'perusahaan_jawaban' => ['required', 'string', 'max:12'],
-            'saran' => ['nullable', 'string', 'max:600'],
-        ];
-        foreach (range(1, 9) as $i) {
-            $rules["u{$i}"] = ['required', 'integer', 'between:1,4'];
-        }
-        if (! $lanjutan) {
-            $rules += [
-                'nama' => ['required', 'string', 'max:150'],
-                'nohp' => ['nullable', 'string', 'max:16'],
-                'alamat' => ['nullable', 'string', 'max:300'],
-                'jenkel' => ['required', Rule::in(SurveyOptions::JENKEL)],
-                'usia' => ['required', Rule::in(array_keys(SurveyOptions::USIA))],
-                'pendidikan' => ['required', Rule::in(SurveyOptions::PENDIDIKAN)],
-                'pekerjaan' => ['required', Rule::in(SurveyOptions::PEKERJAAN)],
-                'jenis_responden' => ['required', Rule::in(SurveyOptions::JENIS_RESPONDEN)],
-            ];
-        }
+        $sebelumnya = $request->session()->get(self::SESSION_KEY);
+        $sama = $sebelumnya
+            && ($sebelumnya['nama_responden'] ?? null) === $data['nama_responden']
+            && (int) ($sebelumnya['desa_id'] ?? 0) === $data['desa_id'];
 
-        $data = $request->validate($rules, [
-            'required' => ':attribute wajib diisi.',
-            'in' => ':attribute tidak valid.',
-            'between' => ':attribute harus bernilai 1 sampai 4.',
-            'max' => ':attribute terlalu panjang.',
-        ], [
-            'desa_id' => 'Desa',
-            'rincian_id' => 'Rincian program',
-            'perusahaan_jawaban' => 'Perusahaan pelaksana',
-            'nohp' => 'No. HP',
-            'jenkel' => 'Jenis kelamin',
-            'jenis_responden' => 'Jenis responden',
+        $request->session()->put(self::SESSION_KEY, [
+            'nama_responden' => $data['nama_responden'],
+            'usia' => $data['usia'],
+            'jenis_kelamin' => $data['jenis_kelamin'],
+            'pekerjaan' => $data['pekerjaan'],
+            'penerima_manfaat' => $data['penerima_manfaat'] ? 'Ya' : 'Tidak',
+            'desa_id' => $data['desa_id'],
+            'sudah' => array_values(array_unique([...($sama ? ($sebelumnya['sudah'] ?? []) : []), $data['perusahaan_kode']])),
         ]);
-
-        $desaId = (int) $data['desa_id'];
-
-        if ($lanjutan) {
-            // Responden lanjutan tetap di desa yang sama dengan identitasnya.
-            if ($desaId !== (int) $responden['desa_id']) {
-                throw ValidationException::withMessages(['desa_id' => 'Desa tidak sesuai dengan identitas responden.']);
-            }
-            if (in_array($data['rincian_id'], $responden['dinilai'] ?? [], true)) {
-                throw ValidationException::withMessages(['rincian_id' => 'Program ini sudah Anda nilai. Silakan pilih program lain.']);
-            }
-            $identitas = $responden;
-        } else {
-            $identitas = array_intersect_key($data, array_flip(self::IDENTITAS));
-            $identitas['uuid'] = (string) Str::uuid();
-            $identitas['desa_id'] = $desaId;
-            $identitas['dinilai'] = [];
-        }
-
-        $atribusi = PpmCatalog::attribute($data['rincian_id'], $desaId, $data['perusahaan_jawaban']);
-        if ($atribusi === null) {
-            throw ValidationException::withMessages([
-                'perusahaan_jawaban' => 'Pilihan perusahaan tidak sesuai dengan program di desa ini.',
-            ]);
-        }
-
-        $rincian = PpmCatalog::rincian()[$data['rincian_id']];
-        $programId = $rincian['program_id'];
-        $pilarId = PpmCatalog::program()[$programId]['pilar_id'];
-
-        $row = [
-            'tahun' => (int) date('Y'),
-            'jenisPelayanan' => PpmCatalog::pilar()[$pilarId]['kode'] ?? null,
-            'responden_uuid' => $identitas['uuid'],
-            'desa_id' => $desaId,
-            'pilar_id' => $pilarId,
-            'program_id' => $programId,
-            'rincian_id' => $data['rincian_id'],
-            'perusahaan_jawaban' => $data['perusahaan_jawaban'],
-            'saran' => $data['saran'] ?? null,
-            'sumber_input' => 'survei', // diisi sendiri oleh responden
-        ] + $atribusi;
-
-        foreach (self::IDENTITAS as $field) {
-            $row[$field] = $identitas[$field] ?? null;
-        }
-        foreach (range(1, 9) as $i) {
-            $row["u{$i}"] = (int) $data["u{$i}"];
-        }
-
-        NilaiUnsur::create($row);
-
-        $identitas['dinilai'][] = $data['rincian_id'];
-        $request->session()->put(self::SESSION_KEY, $identitas);
 
         return redirect('/terimakasih');
     }
@@ -144,6 +77,27 @@ class PpmSurveyController extends Controller
     {
         $request->session()->forget(self::SESSION_KEY);
 
-        return redirect('/skm#awal');
+        return redirect('/skm');
+    }
+
+    /**
+     * Perusahaan lain di desa responden yang belum diisi kuesionernya.
+     *
+     * @return array<string, string> [kode => nama]
+     */
+    public static function perusahaanBelumDiisi(?array $responden): array
+    {
+        if (! $responden) {
+            return [];
+        }
+        $kodes = IkmMaster::perusahaanDesa()[(int) $responden['desa_id']] ?? [];
+        $out = [];
+        foreach ($kodes as $kode) {
+            if (! in_array($kode, $responden['sudah'] ?? [], true)) {
+                $out[$kode] = IkmMaster::perusahaan()[$kode];
+            }
+        }
+
+        return $out;
     }
 }

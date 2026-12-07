@@ -190,7 +190,7 @@ class OfflineSkmController extends Controller
         // ── Sheet referensi program per desa ──
         $ref2 = $spreadsheet->createSheet(1);
         $ref2->setTitle('Daftar Program per Desa');
-        $rows = [['Desa', 'Pilar', 'Program', 'Rincian Program (salin ke kolom C)', 'Perusahaan Pelaksana', 'Penilaian Dicatat Sebagai']];
+        $rows = [['Desa', 'Program', 'Rincian Program (salin ke kolom C)', 'Perusahaan Pelaksana', 'Penilaian Dicatat Sebagai']];
         foreach ($catalog['desa'] as $desaId => $desaNama) {
             foreach ($catalog['rincian'] as $rid => $r) {
                 $pelaksana = $r['pelaksana'][$desaId] ?? [];
@@ -201,7 +201,6 @@ class OfflineSkmController extends Controller
                 $grup = PpmCatalog::rincian()[$rid]['grup'] ?? false;
                 $rows[] = [
                     $desaNama,
-                    $catalog['pilar'][$program['pilar']] ?? $program['pilar'],
                     $program['nama'],
                     SurveyExcelImport::rincianLabel($rid, $r['nama']),
                     implode(', ', $pelaksana),
@@ -210,14 +209,14 @@ class OfflineSkmController extends Controller
             }
         }
         $ref2->fromArray($rows, null, 'A1');
-        $ref2->getStyle('A1:F1')->applyFromArray([
+        $ref2->getStyle('A1:E1')->applyFromArray([
             'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
             'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => 'EA580C']],
         ]);
-        foreach (['A' => 18, 'B' => 30, 'C' => 40, 'D' => 60, 'E' => 20, 'F' => 40] as $cc => $w) {
+        foreach (['A' => 18, 'B' => 40, 'C' => 60, 'D' => 20, 'E' => 40] as $cc => $w) {
             $ref2->getColumnDimension($cc)->setWidth($w);
         }
-        $ref2->setAutoFilter('A1:F' . count($rows));
+        $ref2->setAutoFilter('A1:E' . count($rows));
         $ref2->freezePane('A2');
 
         // ── Sheet petunjuk ──
@@ -327,16 +326,13 @@ class OfflineSkmController extends Controller
                 }
                 $d = $row['data'];
                 $programId = PpmCatalog::rincian()[$d['rincian_id']]['program_id'] ?? null;
-                $pilarId = $programId ? PpmCatalog::program()[$programId]['pilar_id'] : null;
 
                 $record = new NilaiUnsur();
                 $record->fill([
                     'client_uuid' => SurveyExcelImport::uuidFor($row['key']),
                     'responden_uuid' => $d['responden_uuid'],
                     'tahun' => (int) substr($d['tanggal'], 0, 4),
-                    'jenisPelayanan' => PpmCatalog::pilar()[$pilarId]['kode'] ?? null,
                     'desa_id' => $d['desa_id'],
-                    'pilar_id' => $pilarId,
                     'program_id' => $programId,
                     'rincian_id' => $d['rincian_id'],
                     'perusahaan_jawaban' => $d['perusahaan_jawaban'],
@@ -432,9 +428,9 @@ class OfflineSkmController extends Controller
         $sheet->setDataValidation($range, $v);
     }
 
-    /** Desa, program & perusahaan yang boleh diimport admin ini (berdasarkan role saat login). */
+    /** Desa, program & perusahaan untuk template & import. */
     private function catalog(): array
     {
-        return PpmCatalog::forRole(session('keterangan', 'admin'));
+        return PpmCatalog::forSurvey();
     }
 }

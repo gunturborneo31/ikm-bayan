@@ -59,7 +59,7 @@ class ImportExcelTest extends TestCase
     {
         $base = [
             'tanggal' => '15/03/2026', 'desa' => 'Long Beleh Modang', 'rincian' => 'P5.1.2 - Pembangunan Sarana dan Prasarana Ibadah',
-            'perusahaan' => 'TA - Tabang Alas', 'kode' => 'R001', 'jenis' => 'Aparat Desa', 'nama' => 'Uji Excel', 'nohp' => '0812555',
+            'perusahaan' => 'TA - ' . DB::table('ppm_perusahaan')->where('kode', 'TA')->value('nama'), 'kode' => 'R001', 'jenis' => 'Aparat Desa', 'nama' => 'Uji Excel', 'nohp' => '0812555',
             'alamat' => 'RT 03', 'jk' => 'Perempuan', 'usia' => '30 s/d 40', 'pend' => 'SMP', 'kerja' => 'Lainnya',
         ];
         $r = array_values(array_merge($base, $over));
@@ -110,7 +110,7 @@ class ImportExcelTest extends TestCase
             $this->row(), // baris 2: TA dipilih -> TA
             $this->row(['rincian' => 'P8.1.7 - Pemasangan Sambungan Listrik Rumah', 'perusahaan' => 'Tidak tahu']), // baris 3: -> TJ, responden sama
             $this->row(['desa' => 'Umaq Dian', 'rincian' => 'P1.1.1', 'perusahaan' => 'FSP', 'kode' => 'R002', 'nama' => 'Uji Excel Dua']), // baris 4: beasiswa -> BAYAN
-            $this->row(['perusahaan' => 'FSP - Fajar Sakti Prima', 'kode' => 'R003', 'nama' => 'Uji Salah']), // baris 5: FSP bukan pelaksana
+            $this->row(['perusahaan' => 'FSP - ' . DB::table('ppm_perusahaan')->where('kode', 'FSP')->value('nama'), 'kode' => 'R003', 'nama' => 'Uji Salah']), // baris 5: FSP bukan pelaksana
             $this->row(['desa' => 'Muara Siran', 'kode' => 'R004', 'nama' => 'Uji Salah Desa']), // baris 6: rincian tidak berjalan di desa
             $this->row(), // baris 7: duplikat baris 2
         ]);
@@ -142,7 +142,6 @@ class ImportExcelTest extends TestCase
         $this->assertSame('TJ', $rows['P8.1.7']->perusahaan_dinilai);
         $this->assertSame(PpmCatalog::SUMBER_SISTEM, $rows['P8.1.7']->sumber_atribusi);
         $this->assertSame('BAYAN', $rows['P1.1.1']->perusahaan_dinilai);
-        $this->assertSame('sosial', $rows['P5.1.2']->jenisPelayanan);
         $this->assertSame('P5.1', $rows['P5.1.2']->program_id);
         $this->assertSame('Aparat Desa', $rows['P5.1.2']->jenis_responden);
         $this->assertSame(30, (int) $rows['P5.1.2']->usia); // "30 s/d 40" -> kode 30

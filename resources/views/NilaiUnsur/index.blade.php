@@ -112,11 +112,7 @@ if ($n == 0) {
 @php
     // role/keterangan dari URL login, contoh: ?keterangan=asisten2
     $role = request('keterangan', 'admin');
-    $bagianQuery = request('bagian', '');
 
-    // Semua opsi yang tersedia untuk ditampilkan
-    $allOptions = \App\Support\BagianOptions::codeNameMap();
-    $visibleKeys = \App\Support\BagianOptions::codesForRole($role);
 @endphp
 
 @extends('layouts.index', ['title' => 'nilaiUnsur'])
@@ -134,8 +130,8 @@ if ($n == 0) {
 
                         @include('partials.admin-filter', ['route' => '/nilaiUnsur'])
 
-                        {{-- download (mengikuti filter Tahun + Pilar) --}}
-                        <a href="{{ route('exports.download', ['type' => 'resume', 'Tahun' => \App\Support\SurveyFilter::year()] + (\App\Support\SurveyFilter::isAllPilar() ? [] : ['bagian' => \App\Support\SurveyFilter::pilarCsv()])) }}"
+                        {{-- download (mengikuti filter yang dipilih) --}}
+                        <a href="{{ route('exports.download', ['type' => 'resume', 'Tahun' => \App\Support\SurveyFilter::year()]) }}"
                             class="py-1 text-center items-center  bg-gradient-to-br from-[#EA580C] from-60%  to-[#FDBA74] to-95% rounded-full font-bold text-sm px-3  w-full  text-gray-900"
                             style="font-family:'Roboto'">
                             <p>DOWNLOAD</p>

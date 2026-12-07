@@ -1,0 +1,426 @@
+{
+  "judul": "DAFTAR PERTANYAAN IKM PPM BAYAN GROUP",
+  "subjudul": "per Desa per Perusahaan",
+  "bagian": [
+    {
+      "kode": "A",
+      "judul": "PERTANYAAN DASAR",
+      "pertanyaan": [
+        {
+          "id": 1,
+          "nama_field": "perusahaan_pemberi_bantuan",
+          "label": "Perusahaan pemberi bantuan",
+          "keterangan": "Diisi oleh petugas",
+          "tipe": "pilihan_tunggal",
+          "opsi": [
+            {
+              "kode": "BT",
+              "label": "PT Bara Tabang"
+            },
+            {
+              "kode": "TA",
+              "label": "PT Tiwa Abadi"
+            },
+            {
+              "kode": "TJ",
+              "label": "PT Tanur Jaya"
+            },
+            {
+              "kode": "FSP",
+              "label": "PT Fajar Sakti Prima"
+            }
+          ],
+          "sumber_opsi": "master.perusahaan"
+        },
+        {
+          "id": 2,
+          "nama_field": "nama_desa",
+          "label": "Nama Desa",
+          "tipe": "pilihan_tunggal",
+          "sumber_opsi": "master.perusahaan[kode].desa",
+          "disaring_oleh": "perusahaan_pemberi_bantuan"
+        },
+        {
+          "id": 3,
+          "nama_field": "nama_responder",
+          "label": "Nama Responden",
+          "tipe": "teks"
+        },
+        {
+          "id": 4,
+          "nama_field": "usia",
+          "label": "Usia",
+          "tipe": "angka",
+          "min": 15,
+          "max": 100
+        },
+        {
+          "id": 5,
+          "nama_field": "jenis_kelamin",
+          "label": "Jenis Kelamin",
+          "tipe": "pilihan_tunggal",
+          "opsi": [
+            "Laki Laki",
+            "Perempuan"
+          ]
+        },
+        {
+          "id": 6,
+          "nama_field": "pekerjaan",
+          "label": "Pekerjaan",
+          "tipe": "teks"
+        },
+        {
+          "id": 7,
+          "nama_field": "penerima_manfaat",
+          "label": "Apakah Penerima Manfaat",
+          "tipe": "pilihan_tunggal",
+          "opsi": [
+            "Ya",
+            "Tidak"
+          ]
+        },
+        {
+          "id": 8,
+          "nama_field": "program_yang_diketahui",
+          "label": "Program apa saja yang anda ketahui yang berjalan di desa ini",
+          "keterangan": "Bisa pilih lebih dari 1. Setelah kategori dicentang, tampilkan rincian program perusahaan di desa itu untuk dicentang.",
+          "tipe": "pilihan_ganda_dengan_nama_program",
+          "opsi": [
+            "Pendidikan",
+            "Pemberdayaan",
+            "Lingkungan",
+            "Kesehatan",
+            "Infrastruktur",
+            "Sosial Budaya"
+          ],
+          "field_tambahan": "nama_program",
+          "sumber_nama_program": "master.pilihan_program[perusahaan][desa][kategori]",
+          "disaring_oleh": [
+            "perusahaan_pemberi_bantuan",
+            "nama_desa"
+          ]
+        }
+      ]
+    },
+    {
+      "kode": "B",
+      "judul": "PERTANYAAN 9 UNSUR IKM",
+      "pertanyaan": [
+        {
+          "id": 1,
+          "nama_field": "kesesuaian_program_dengan_kebutuhan",
+          "teks": "Menurut Anda, apakah program PPM yang sudah jalan telah sesuai dengan kebutuhan Masyarakat ?",
+          "tipe": "pilihan_tunggal_dengan_alasan",
+          "opsi": [
+            {
+              "label": "Sangat Sesuai",
+              "nilai": 4
+            },
+            {
+              "label": "Sesuai",
+              "nilai": 3
+            },
+            {
+              "label": "Tidak Sesuai",
+              "nilai": 2
+            },
+            {
+              "label": "Sangat Tidak Sesuai",
+              "nilai": 1
+            }
+          ],
+          "alasan_diperlukan_untuk": [
+            "Tidak Sesuai",
+            "Sangat Tidak Sesuai"
+          ]
+        },
+        {
+          "id": 2,
+          "nama_field": "pelaksanaan_program_sesuai_rencana",
+          "teks": "Menurut Anda, apakah progam PPM telah dilaksanakan dengan baik, sesuai dengan rencana yang disampaikan ?",
+          "tipe": "pilihan_tunggal_dengan_alasan",
+          "opsi": [
+            {
+              "label": "Sangat Baik",
+              "nilai": 4
+            },
+            {
+              "label": "Baik",
+              "nilai": 3
+            },
+            {
+              "label": "Tidak Baik",
+              "nilai": 2
+            },
+            {
+              "label": "Sangat Tidak Baik",
+              "nilai": 1
+            }
+          ],
+          "alasan_diperlukan_untuk": [
+            "Tidak Baik",
+            "Sangat Tidak Baik"
+          ]
+        },
+        {
+          "id": 3,
+          "nama_field": "manfaat_program_jangka_panjang",
+          "teks": "Menurut Anda, apakah manfaat program PPM dapat dirasakan oleh masyarakat dalam jangka Panjang ?",
+          "tipe": "pilihan_tunggal_dengan_alasan",
+          "opsi": [
+            {
+              "label": "Sangat Terasa",
+              "nilai": 4
+            },
+            {
+              "label": "Terasa",
+              "nilai": 3
+            },
+            {
+              "label": "Tidak Terasa",
+              "nilai": 2
+            },
+            {
+              "label": "Sangat Tidak Terasa",
+              "nilai": 1
+            }
+          ],
+          "alasan_diperlukan_untuk": [
+            "Tidak Terasa",
+            "Sangat Tidak Terasa"
+          ]
+        },
+        {
+          "id": 4,
+          "nama_field": "kejelasan_informasi_program",
+          "teks": "Menurut Anda, apakah informasi program PPM - telah disampaikan dengan jelas dan mudah dipahami ?",
+          "tipe": "pilihan_tunggal_dengan_alasan",
+          "opsi": [
+            {
+              "label": "Sangat Jelas",
+              "nilai": 4
+            },
+            {
+              "label": "Jelas",
+              "nilai": 3
+            },
+            {
+              "label": "Tidak Jelas",
+              "nilai": 2
+            },
+            {
+              "label": "Sangat Tidak Jelas",
+              "nilai": 1
+            }
+          ],
+          "alasan_diperlukan_untuk": [
+            "Tidak Jelas",
+            "Sangat Tidak Jelas"
+          ]
+        },
+        {
+          "id": 5,
+          "nama_field": "kemampuan_tim_pelaksana",
+          "teks": "Menurut Anda, apakah tim pelaksana program punya kemampuan dan pengetahuan yang memadai dalam menjalankan kegiatan PPM ?",
+          "keterangan": "Pinter atau tidak yang memberi materi/pelatihannya",
+          "tipe": "pilihan_tunggal_dengan_alasan",
+          "opsi": [
+            {
+              "label": "Sangat Mampu",
+              "nilai": 4
+            },
+            {
+              "label": "Mampu",
+              "nilai": 3
+            },
+            {
+              "label": "Tidak Mampu",
+              "nilai": 2
+            },
+            {
+              "label": "Sangat Tidak Mampu",
+              "nilai": 1
+            }
+          ],
+          "alasan_diperlukan_untuk": [
+            "Tidak Mampu",
+            "Sangat Tidak Mampu"
+          ]
+        },
+        {
+          "id": 6,
+          "nama_field": "kemudahan_mengikuti_program",
+          "teks": "Menurut Anda, apakah masyarakat mudah dalam mengikuti program PPM yang diselenggarakan?",
+          "tipe": "pilihan_tunggal_dengan_alasan",
+          "opsi": [
+            {
+              "label": "Sangat Mudah",
+              "nilai": 4
+            },
+            {
+              "label": "Mudah",
+              "nilai": 3
+            },
+            {
+              "label": "Tidak Mudah",
+              "nilai": 2
+            },
+            {
+              "label": "Sangat Tidak Mudah",
+              "nilai": 1
+            }
+          ],
+          "alasan_diperlukan_untuk": [
+            "Tidak Mudah",
+            "Sangat Tidak Mudah"
+          ]
+        },
+        {
+          "id": 7,
+          "nama_field": "sikap_tim_pelaksana",
+          "teks": "Menurut Anda, apakah tim pelaksana program bersikap sopan, ramah, dan menghargai masyarakat selama kegiatan berlangsung?",
+          "tipe": "pilihan_tunggal_dengan_alasan",
+          "opsi": [
+            {
+              "label": "Sangat Sopan dan Ramah",
+              "nilai": 4
+            },
+            {
+              "label": "Sopan dan Ramah",
+              "nilai": 3
+            },
+            {
+              "label": "Tidak Sopan dan Tidak Ramah",
+              "nilai": 2
+            },
+            {
+              "label": "Sangat Tidak Sopan",
+              "nilai": 1
+            }
+          ],
+          "alasan_diperlukan_untuk": [
+            "Tidak Sopan dan Tidak Ramah",
+            "Sangat Tidak Sopan"
+          ]
+        },
+        {
+          "id": 8,
+          "nama_field": "dampak_sosial_ekonomi",
+          "teks": "Menurut Anda, apakah program PPM memberikan dampak positif terhadap kondisi sosial dan ekonomi masyarakat?",
+          "tipe": "pilihan_tunggal_dengan_alasan",
+          "opsi": [
+            {
+              "label": "Sangat Terdampak",
+              "nilai": 4
+            },
+            {
+              "label": "Terdampak",
+              "nilai": 3
+            },
+            {
+              "label": "Tidak Terdampak",
+              "nilai": 2
+            },
+            {
+              "label": "Sangat Tidak Terdampak",
+              "nilai": 1
+            }
+          ],
+          "alasan_diperlukan_untuk": [
+            "Tidak Terdampak",
+            "Sangat Tidak Terdampak"
+          ]
+        },
+        {
+          "id": 9,
+          "nama_field": "manfaat_nyata_program",
+          "teks": "Menurut Anda, apakah program PPM memberikan manfaat nyata bagi masyarakat penerima program?",
+          "tipe": "pilihan_tunggal_dengan_alasan",
+          "opsi": [
+            {
+              "label": "Sangat Bermanfaat",
+              "nilai": 4
+            },
+            {
+              "label": "Bermanfaat",
+              "nilai": 3
+            },
+            {
+              "label": "Tidak Bermanfaat",
+              "nilai": 2
+            },
+            {
+              "label": "Sangat Tidak Bermanfaat",
+              "nilai": 1
+            }
+          ],
+          "alasan_diperlukan_untuk": [
+            "Tidak Bermanfaat",
+            "Sangat Tidak Bermanfaat"
+          ]
+        }
+      ],
+      "konteks_layar": "Program PPM {perusahaan} di Desa {desa}"
+    },
+    {
+      "kode": "C",
+      "judul": "PERTANYAAN TAMBAHAN",
+      "pertanyaan": [
+        {
+          "id": 1,
+          "nama_field": "mengetahui_program_ppm",
+          "teks": "Apakah Anda Tahu Kalau Ada Program PPM di Desa ini ?",
+          "tipe": "pilihan_dengan_pertanyaan_lanjutan",
+          "opsi": [
+            {
+              "nilai": "Jika Tahu",
+              "nama_field_lanjutan": "program_paling_disukai_atau_berkesan",
+              "label_lanjutan": "Program apa yang paling anda sukai atau paling berkesan ?",
+              "tipe_lanjutan": "teks_panjang"
+            },
+            {
+              "nilai": "Jika Tidak Tahu",
+              "nama_field_lanjutan": "alasan_tidak_tahu_program_ppm",
+              "label_lanjutan": "Kenapa ?",
+              "tipe_lanjutan": "teks_panjang"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "perhitungan_ikm": {
+    "skala": "1-4 per unsur (opsi pertama = 4, terakhir = 1)",
+    "nrr_unsur": "rata-rata nilai unsur dari semua responden",
+    "nilai_ikm": "rata-rata NRR 9 unsur x 25 (rentang 25-100)",
+    "mutu": [
+      {
+        "mutu": "A",
+        "kinerja": "Sangat Baik",
+        "rentang": "88,31 - 100,00"
+      },
+      {
+        "mutu": "B",
+        "kinerja": "Baik",
+        "rentang": "76,61 - 88,30"
+      },
+      {
+        "mutu": "C",
+        "kinerja": "Kurang Baik",
+        "rentang": "65,00 - 76,60"
+      },
+      {
+        "mutu": "D",
+        "kinerja": "Tidak Baik",
+        "rentang": "25,00 - 64,99"
+      }
+    ],
+    "tingkat_rekap": [
+      "per desa per perusahaan",
+      "per perusahaan",
+      "per desa",
+      "Bayan Group (semua)"
+    ]
+  }
+}

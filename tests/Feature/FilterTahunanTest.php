@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * Filter laporan tahunan: Tahun + Pilar, tanpa triwulan.
+ * Filter laporan tahunan: Tahun + Perusahaan, tanpa triwulan. Filter pilar sudah dihapus.
  * Semua perubahan database di-rollback setelah tiap test.
  */
 class FilterTahunanTest extends TestCase
@@ -32,19 +32,17 @@ class FilterTahunanTest extends TestCase
         return SurveyFilter::query()->where('nama', 'Uji Filter')->count();
     }
 
-    public function test_filter_tahun_dan_pilar(): void
+    public function test_filter_tahun(): void
     {
         $this->insertRow(2025, 'pendidikan');
         $this->insertRow(2025, 'kesehatan');
-        $this->insertRow(2025, null); // data lama tanpa pilar
+        $this->insertRow(2025, null);
         $this->insertRow(2026, 'pendidikan');
 
-        $this->assertSame(3, $this->countFor(['Tahun' => '2025']));            // semua pilar, termasuk tanpa pilar
-        $this->assertSame(1, $this->countFor(['Tahun' => '2025', 'bagian' => 'pendidikan']));
-        $this->assertSame(2, $this->countFor(['Tahun' => '2025', 'bagian' => 'pendidikan,kesehatan']));
+        $this->assertSame(3, $this->countFor(['Tahun' => '2025']));
         $this->assertSame(1, $this->countFor(['Tahun' => '2026']));
-        // Pilar tidak dikenal (mis. "setkab" dari link lama) = semua pilar
-        $this->assertSame(3, $this->countFor(['Tahun' => '2025', 'bagian' => 'setkab']));
+        // Parameter pilar dari link lama (?bagian=...) diabaikan
+        $this->assertSame(3, $this->countFor(['Tahun' => '2025', 'bagian' => 'pendidikan']));
         // Parameter triwulan lama diabaikan: tetap satu tahun penuh
         $this->assertSame(3, $this->countFor(['Tahun' => '2025', 'tw' => '1']));
     }
@@ -84,7 +82,6 @@ class FilterTahunanTest extends TestCase
         $this->assertSame(1, $this->countFor(['Tahun' => '2025', 'perusahaan' => 'bayan'])); // huruf kecil tetap dikenali
         $this->assertSame(0, $this->countFor(['Tahun' => '2025', 'perusahaan' => 'FSP']));
         $this->assertSame(2, $this->countFor(['Tahun' => '2025', 'perusahaan' => 'XYZ'])); // tidak dikenal = semua
-        $this->assertSame(1, $this->countFor(['Tahun' => '2025', 'bagian' => 'pendidikan', 'perusahaan' => 'TA']));
     }
 
     public function test_detail_isian_responden(): void
@@ -95,7 +92,7 @@ class FilterTahunanTest extends TestCase
         $this->insertRow(2031, 'infrastruktur', 'uuid-detail');
         $rows = DB::table('survey_responses')->where('responden_uuid', 'uuid-detail')->orderBy('id')->pluck('id');
         DB::table('survey_responses')->where('id', $rows[0])->update([
-            'desa_id' => $desaId, 'pilar_id' => 'P5', 'program_id' => 'P5.1', 'rincian_id' => 'P5.1.2',
+            'desa_id' => $desaId, 'program_id' => 'P5.1', 'rincian_id' => 'P5.1.2',
             'perusahaan_jawaban' => 'TIDAK_TAHU', 'perusahaan_dinilai' => 'BAYAN', 'sumber_atribusi' => 'asumsi_sistem',
             'perusahaan_opsi' => 'BT,TA,TJ', 'jenis_responden' => 'Aparat Desa', 'u1' => 1, 'saran' => 'Perbanyak sosialisasi',
         ]);

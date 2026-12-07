@@ -62,36 +62,38 @@ class MasterPpmTest extends TestCase
 
     public function test_tambah_rincian_baru_lalu_muncul_di_survei(): void
     {
-        $this->post('/master-ppm/program', ['pilar_id' => 'P1', 'nama' => 'Program Uji']);
+        // Program langsung (tanpa pilar), ID baru PG1, PG2, ...
+        $this->post('/master-ppm/program', ['nama' => 'Program Uji'])->assertSessionHas('success');
         $programId = DB::table('ppm_program')->where('nama', 'Program Uji')->value('id');
-        $this->assertSame('P1.6', $programId);
+        $this->assertSame('PG1', $programId);
+        $this->assertSame((int) DB::table('ppm_program')->max('urutan'), (int) DB::table('ppm_program')->where('id', 'PG1')->value('urutan'));
 
         $this->post('/master-ppm/rincian', ['program_id' => $programId, 'nama' => 'Rincian Uji'])
-            ->assertRedirect('/master-ppm/rincian/P1.6.1');
+            ->assertRedirect('/master-ppm/rincian/PG1.1');
 
         // Aktif tanpa desa pelaksana ditolak
-        $this->put('/master-ppm/rincian/P1.6.1', ['nama' => 'Rincian Uji', 'is_active' => 1, 'penilai' => ['TA']])
+        $this->put('/master-ppm/rincian/PG1.1', ['nama' => 'Rincian Uji', 'is_active' => 1, 'penilai' => ['TA']])
             ->assertSessionHasErrors('is_active');
 
         $desa = (int) DB::table('ppm_desa')->where('nama', 'Abit')->value('id');
-        $this->put('/master-ppm/rincian/P1.6.1', [
+        $this->put('/master-ppm/rincian/PG1.1', [
             'nama' => 'Rincian Uji', 'is_active' => 1, 'penilai' => ['TA', 'TJ'],
             'lokasi' => ['TA' => [$desa], 'TJ' => [$desa]], 'lokasi_lain' => ['TA' => 'Ring 2; Kec. Tabang'],
         ])->assertSessionHas('success');
 
         PpmCatalog::flush();
-        $this->assertSame(['TA', 'TJ'], PpmCatalog::pelaksana('P1.6.1', $desa));
-        $this->assertSame(2, DB::table('ppm_rincian_lokasi')->where('rincian_id', 'P1.6.1')->whereNull('desa_id')->count());
-        $this->assertSame('BAYAN', PpmCatalog::attribute('P1.6.1', $desa, PpmCatalog::TIDAK_TAHU)['perusahaan_dinilai']);
+        $this->assertSame(['TA', 'TJ'], PpmCatalog::pelaksana('PG1.1', $desa));
+        $this->assertSame(2, DB::table('ppm_rincian_lokasi')->where('rincian_id', 'PG1.1')->whereNull('desa_id')->count());
+        $this->assertSame('BAYAN', PpmCatalog::attribute('PG1.1', $desa, PpmCatalog::TIDAK_TAHU)['perusahaan_dinilai']);
 
-        // Halaman survei memuat rincian baru
-        $this->get('/skm')->assertSee('Rincian Uji');
+        // Survei /skm kini memakai master IKM v2 (ppm_ikm_rincian), bukan rincian master lama
+        $this->get('/skm')->assertOk()->assertDontSee('Rincian Uji');
 
         // Dinilai sebagai grup -> BAYAN ditambahkan ke penilai
-        $this->put('/master-ppm/rincian/P1.6.1', [
+        $this->put('/master-ppm/rincian/PG1.1', [
             'nama' => 'Rincian Uji', 'is_active' => 1, 'dinilai_sebagai_grup' => 1, 'penilai' => ['TA'], 'lokasi' => ['TA' => [$desa]],
         ]);
-        $this->assertSame('TA,BAYAN', DB::table('ppm_rincian')->where('id', 'P1.6.1')->value('penilai'));
+        $this->assertSame('TA,BAYAN', DB::table('ppm_rincian')->where('id', 'PG1.1')->value('penilai'));
     }
 
     public function test_rincian_terpakai_tidak_bisa_dihapus(): void
@@ -112,7 +114,8 @@ class MasterPpmTest extends TestCase
         $res = $this->get('/master-ppm/export');
         $res->assertOk()->assertHeader('Content-Disposition');
         $json = $res->getContent();
-        $this->assertSame(json_decode(json_encode($before['pilar']), true), json_decode($json, true)['pilar']);
+        $this->assertArrayNotHasKey('pilar', json_decode($json, true));
+        $this->assertSame(json_decode(json_encode($before['program']), true), json_decode($json, true)['program']);
 
         $file = UploadedFile::fake()->createWithContent('master.json', $json);
         $this->post('/master-ppm/import', ['file' => $file, 'konfirmasi' => 1])->assertSessionHas('success');

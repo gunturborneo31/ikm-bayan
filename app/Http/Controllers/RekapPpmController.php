@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
  * - SKM Bayan (grup): semua penilaian.
  * - SKM per anak perusahaan: hanya penilaian dengan perusahaan_dinilai = FSP/BT/TA/TJ.
  *   Penilaian BAYAN (gabungan) tidak dibebankan ke anak perusahaan.
- * - Per desa, pilar, program, rincian: semua penilaian.
+ * - Per desa, program, rincian: semua penilaian.
  * - Persentase "tidak tahu" per perusahaan: dari penilaian di mana perusahaan
  *   itu muncul sebagai pilihan, berapa persen responden menjawab "Tidak tahu".
  */
@@ -43,7 +43,6 @@ class RekapPpmController extends Controller
         $gabungan = $this->skm($perusahaanRows[PpmCatalog::GRUP] ?? null);
 
         $perDesa = $this->grouped($base(), 'desa_id', PpmCatalog::desa());
-        $perPilar = $this->grouped($base(), 'pilar_id', array_map(fn ($p) => $p['nama'], PpmCatalog::pilar()));
         $perProgram = $this->grouped($base(), 'program_id', array_map(fn ($p) => $p['nama'], PpmCatalog::program()));
         $perRincian = $this->grouped($base(), 'rincian_id', $this->rincianNames());
 
@@ -69,7 +68,7 @@ class RekapPpmController extends Controller
         $jumlahResponden = (int) $base()->distinct()->count('responden_uuid');
 
         return view('RekapPpm.index', compact(
-            'years', 'tahun', 'grup', 'perPerusahaan', 'gabungan', 'perDesa', 'perPilar',
+            'years', 'tahun', 'grup', 'perPerusahaan', 'gabungan', 'perDesa',
             'perProgram', 'perRincian', 'tidakTahu', 'sumber', 'jenisResponden', 'jumlahResponden'
         ));
     }

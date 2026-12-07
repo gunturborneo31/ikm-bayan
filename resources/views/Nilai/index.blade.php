@@ -7,7 +7,6 @@ $startDate = \App\Support\SurveyFilter::year() . '-01-01';
 $endDate = \App\Support\SurveyFilter::year() . '-12-31';
 
 
-$terms = \App\Support\SurveyFilter::selectedPilar();
 
 $tu1 = \App\Support\SurveyFilter::query()
     ->get()
@@ -117,11 +116,7 @@ if ($n == 0) {
 @php
     // role/keterangan dari URL login, contoh: ?keterangan=asisten2
     $role = request('keterangan', 'admin');
-    $bagianQuery = request('bagian', '');
 
-    // Semua opsi yang tersedia untuk ditampilkan
-    $allOptions = \App\Support\BagianOptions::codeNameMap();
-    $visibleKeys = \App\Support\BagianOptions::codesForRole($role);
 @endphp
 
 @extends('layouts.index', ['title' => 'Dashboard'])

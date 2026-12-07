@@ -32,7 +32,7 @@ class SurveyExcelImport
     /** Label "Tidak tahu" di Excel. */
     public const LABEL_TIDAK_TAHU = 'Tidak tahu';
 
-    /** @param array $catalog PpmCatalog::forRole(): desa, perusahaan, pilar, program, rincian yang boleh diisi */
+    /** @param array $catalog PpmCatalog::forSurvey(): desa, perusahaan, program, rincian */
     public function __construct(private array $catalog)
     {
     }

@@ -1,7 +1,7 @@
 @extends('layouts.index', ['title' => 'Master Data PPM'])
 
 @php
-    $tabs = ['program' => 'Pilar, Program & Rincian', 'desa' => 'Desa', 'perusahaan' => 'Perusahaan', 'json' => 'Impor / Ekspor JSON'];
+    $tabs = ['program' => 'Program & Rincian', 'desa' => 'Desa', 'perusahaan' => 'Perusahaan', 'json' => 'Impor / Ekspor JSON'];
     $input = 'rounded-lg border-orange-200 text-sm px-2 py-1';
     $btn = 'no-theme rounded-lg px-3 py-1.5 text-xs font-bold';
     $btnPrimary = $btn . ' bg-orange-600 text-white hover:bg-orange-700';
@@ -34,121 +34,94 @@
             @endforeach
         </nav>
 
-        {{-- ═════════ PILAR / PROGRAM / RINCIAN ═════════ --}}
+        {{-- ═════════ PROGRAM / RINCIAN ═════════ --}}
         @if ($tab === 'program')
-            <form method="POST" action="{{ route('master-ppm.pilar.store') }}" class="flex flex-wrap items-end gap-2 rounded-xl bg-orange-50/60 p-3">
+            <form method="POST" action="{{ route('master-ppm.program.store') }}" class="flex flex-wrap items-end gap-2 rounded-xl bg-orange-50/60 p-3">
                 @csrf
                 <div>
-                    <label class="block text-xs font-bold text-gray-600">Pilar baru</label>
-                    <input name="nama" required maxlength="255" placeholder="Nama pilar" class="{{ $input }} w-72">
+                    <label class="block text-xs font-bold text-gray-600">Program baru</label>
+                    <input name="nama" required maxlength="255" placeholder="Nama program" class="{{ $input }} w-96 max-w-full">
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-gray-600">Kode singkat (opsional)</label>
-                    <input name="kode" maxlength="40" placeholder="mis. ekonomi-kreatif" class="{{ $input }} w-48">
-                </div>
-                <button class="{{ $btnPrimary }}">+ Tambah pilar</button>
+                <button class="{{ $btnPrimary }}">+ Tambah program</button>
             </form>
 
-            @forelse ($pilar as $p)
-                <details id="pilar-{{ $p->id }}" class="rounded-xl border border-orange-200" open>
+            @forelse ($program as $g)
+                <details id="program-{{ $g->id }}" class="rounded-xl border border-orange-200" open>
                     <summary class="cursor-pointer px-4 py-3 font-extrabold text-gray-900 flex flex-wrap items-center gap-2">
-                        <span class="text-orange-700">{{ $p->id }}</span> {{ $p->nama }}
-                        <span class="text-xs font-semibold text-gray-500">({{ count($program[$p->id] ?? []) }} program · kode: {{ $p->kode }})</span>
+                        <span class="text-orange-700">{{ $g->id }}</span> {{ $g->nama }}
+                        <span class="text-xs font-semibold text-gray-500">({{ count($rincian[$g->id] ?? []) }} rincian)</span>
                     </summary>
                     <div class="px-4 pb-4 space-y-3">
                         <div class="flex flex-wrap items-center gap-2">
-                            <form method="POST" action="{{ route('master-ppm.pilar.update', $p->id) }}" class="flex flex-wrap items-center gap-2">
+                            <form method="POST" action="{{ route('master-ppm.program.update', $g->id) }}" class="flex flex-wrap items-center gap-2">
                                 @csrf @method('PUT')
-                                <input name="nama" value="{{ $p->nama }}" required class="{{ $input }} w-96 max-w-full">
-                                <input name="urutan" type="number" min="0" value="{{ $p->urutan }}" class="{{ $input }} w-16" title="Urutan">
-                                <button class="{{ $btnGhost }}">Simpan pilar</button>
+                                <input name="nama" value="{{ $g->nama }}" required class="{{ $input }} w-96 max-w-full font-semibold">
+                                <input name="urutan" type="number" min="0" value="{{ $g->urutan }}" class="{{ $input }} w-16" title="Urutan">
+                                <button class="{{ $btnGhost }}">Simpan program</button>
                             </form>
-                            <form method="POST" action="{{ route('master-ppm.pilar.destroy', $p->id) }}" class="no-loading" onsubmit="return confirm('Hapus pilar {{ $p->id }}?')">
+                            <form method="POST" action="{{ route('master-ppm.program.destroy', $g->id) }}" class="no-loading" onsubmit="return confirm('Hapus program {{ $g->id }}?')">
                                 @csrf @method('DELETE')
                                 <button class="{{ $btnDanger }}">Hapus</button>
                             </form>
                         </div>
 
-                        @foreach ($program[$p->id] ?? [] as $g)
-                            <div class="rounded-lg border border-orange-100 p-3 bg-orange-50/30">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <span class="text-xs font-black text-orange-700 w-12">{{ $g->id }}</span>
-                                    <form method="POST" action="{{ route('master-ppm.program.update', $g->id) }}" class="flex flex-wrap items-center gap-2">
-                                        @csrf @method('PUT')
-                                        <input name="nama" value="{{ $g->nama }}" required class="{{ $input }} w-96 max-w-full font-semibold">
-                                        <input name="urutan" type="number" min="0" value="{{ $g->urutan }}" class="{{ $input }} w-16" title="Urutan">
-                                        <button class="{{ $btnGhost }}">Simpan</button>
-                                    </form>
-                                    <form method="POST" action="{{ route('master-ppm.program.destroy', $g->id) }}" class="no-loading" onsubmit="return confirm('Hapus program {{ $g->id }}?')">
-                                        @csrf @method('DELETE')
-                                        <button class="{{ $btnDanger }}">Hapus</button>
-                                    </form>
-                                </div>
+                        <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr>
+                                    <th class="text-left w-16">ID</th>
+                                    <th class="text-left">Rincian</th>
+                                    <th class="text-left">Penilai</th>
+                                    <th class="text-center">Desa</th>
+                                    <th class="text-center">Penilaian</th>
+                                    <th class="text-center">Status</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($rincian[$g->id] ?? [] as $r)
+                                    <tr>
+                                        <td class="text-xs font-bold text-gray-500">{{ $r->id }}</td>
+                                        <td>
+                                            {{ $r->nama }}
+                                            @if ($r->dinilai_sebagai_grup)
+                                                <span class="ml-1 rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-black text-orange-800">BAYAN (grup)</span>
+                                            @endif
+                                            @if ($r->catatan)
+                                                <span class="block text-xs text-gray-500">{{ $r->catatan }}</span>
+                                            @endif
+                                        </td>
+                                        <td class="text-xs">{{ str_replace(',', ', ', $r->penilai) ?: '-' }}</td>
+                                        <td class="text-center">{{ $desaPerRincian[$r->id] ?? 0 }}</td>
+                                        <td class="text-center">{{ $pemakaianRincian[$r->id] ?? 0 }}</td>
+                                        <td class="text-center">
+                                            @if ($r->is_active)
+                                                <span class="rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-bold text-green-800">Aktif</span>
+                                            @else
+                                                <span class="rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-600">Nonaktif</span>
+                                            @endif
+                                        </td>
+                                        <td class="text-right whitespace-nowrap">
+                                            <a href="{{ route('master-ppm.rincian', $r->id) }}" class="js-admin-nav {{ $btnPrimary }}">Atur</a>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="7" class="text-gray-500 text-sm">Belum ada rincian.</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                        </div>
 
-                                <table class="w-full text-sm mt-2">
-                                    <thead>
-                                        <tr>
-                                            <th class="text-left w-16">ID</th>
-                                            <th class="text-left">Rincian</th>
-                                            <th class="text-left">Penilai</th>
-                                            <th class="text-center">Desa</th>
-                                            <th class="text-center">Penilaian</th>
-                                            <th class="text-center">Status</th>
-                                            <th></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @forelse ($rincian[$g->id] ?? [] as $r)
-                                            <tr>
-                                                <td class="text-xs font-bold text-gray-500">{{ $r->id }}</td>
-                                                <td>
-                                                    {{ $r->nama }}
-                                                    @if ($r->dinilai_sebagai_grup)
-                                                        <span class="ml-1 rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-black text-orange-800">BAYAN (grup)</span>
-                                                    @endif
-                                                    @if ($r->catatan)
-                                                        <span class="block text-xs text-gray-500">{{ $r->catatan }}</span>
-                                                    @endif
-                                                </td>
-                                                <td class="text-xs">{{ str_replace(',', ', ', $r->penilai) ?: '-' }}</td>
-                                                <td class="text-center">{{ $desaPerRincian[$r->id] ?? 0 }}</td>
-                                                <td class="text-center">{{ $pemakaianRincian[$r->id] ?? 0 }}</td>
-                                                <td class="text-center">
-                                                    @if ($r->is_active)
-                                                        <span class="rounded-full bg-green-100 px-2 py-0.5 text-[11px] font-bold text-green-800">Aktif</span>
-                                                    @else
-                                                        <span class="rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-600">Nonaktif</span>
-                                                    @endif
-                                                </td>
-                                                <td class="text-right whitespace-nowrap">
-                                                    <a href="{{ route('master-ppm.rincian', $r->id) }}" class="js-admin-nav {{ $btnPrimary }}">Atur</a>
-                                                </td>
-                                            </tr>
-                                        @empty
-                                            <tr><td colspan="7" class="text-gray-500 text-sm">Belum ada rincian.</td></tr>
-                                        @endforelse
-                                    </tbody>
-                                </table>
-
-                                <form method="POST" action="{{ route('master-ppm.rincian.store') }}" class="flex flex-wrap items-center gap-2 mt-2">
-                                    @csrf
-                                    <input type="hidden" name="program_id" value="{{ $g->id }}">
-                                    <input name="nama" required maxlength="255" placeholder="Nama rincian baru" class="{{ $input }} w-96 max-w-full">
-                                    <button class="{{ $btnGhost }}">+ Tambah rincian</button>
-                                </form>
-                            </div>
-                        @endforeach
-
-                        <form method="POST" action="{{ route('master-ppm.program.store') }}" class="flex flex-wrap items-center gap-2">
+                        <form method="POST" action="{{ route('master-ppm.rincian.store') }}" class="flex flex-wrap items-center gap-2">
                             @csrf
-                            <input type="hidden" name="pilar_id" value="{{ $p->id }}">
-                            <input name="nama" required maxlength="255" placeholder="Nama program baru di {{ $p->id }}" class="{{ $input }} w-96 max-w-full">
-                            <button class="{{ $btnGhost }}">+ Tambah program</button>
+                            <input type="hidden" name="program_id" value="{{ $g->id }}">
+                            <input name="nama" required maxlength="255" placeholder="Nama rincian baru" class="{{ $input }} w-96 max-w-full">
+                            <button class="{{ $btnGhost }}">+ Tambah rincian</button>
                         </form>
                     </div>
                 </details>
             @empty
-                <p class="text-sm text-gray-600">Belum ada pilar. Tambahkan pilar baru atau impor file JSON.</p>
+                <p class="text-sm text-gray-600">Belum ada program. Tambahkan program baru atau impor file JSON.</p>
             @endforelse
         @endif
 
@@ -162,7 +135,7 @@
                 </div>
                 <button class="{{ $btnPrimary }}">+ Tambah desa</button>
             </form>
-            <p class="text-xs text-gray-600">Desa nonaktif tidak muncul di survei, tetapi data penilaian lamanya tetap ada di laporan. Program yang berjalan di tiap desa diatur di tab <b>Pilar, Program &amp; Rincian → Atur</b>.</p>
+            <p class="text-xs text-gray-600">Desa nonaktif tidak muncul di survei, tetapi data penilaian lamanya tetap ada di laporan. Program yang berjalan di tiap desa diatur di tab <b>Program &amp; Rincian → Atur</b>.</p>
 
             <table class="w-full text-sm">
                 <thead>
@@ -257,12 +230,12 @@
             <div class="grid md:grid-cols-2 gap-3">
                 <div class="rounded-xl border border-orange-200 p-4">
                     <h3 class="font-extrabold text-gray-900">Ekspor (cadangan)</h3>
-                    <p class="text-sm text-gray-600 mt-1">Unduh seluruh master data saat ini dalam format yang sama dengan file klasifikasi (desa, perusahaan, pilar, program, rincian, lokasi). Simpan sebagai cadangan sebelum perubahan besar.</p>
+                    <p class="text-sm text-gray-600 mt-1">Unduh seluruh master data saat ini dalam format yang sama dengan file klasifikasi (desa, perusahaan, program, rincian, lokasi). Simpan sebagai cadangan sebelum perubahan besar.</p>
                     <a href="{{ route('master-ppm.export') }}" class="inline-block mt-3 {{ $btnPrimary }}">Download JSON</a>
                 </div>
                 <div class="rounded-xl border border-red-200 p-4">
                     <h3 class="font-extrabold text-gray-900">Impor (ganti master data)</h3>
-                    <p class="text-sm text-gray-600 mt-1">Pilar, program, rincian dan lokasi diganti dengan isi file. Desa dicocokkan lewat nama dan penilaian yang sudah tersimpan tidak dihapus, tetapi perubahan lewat halaman ini yang tidak ada di file akan hilang.</p>
+                    <p class="text-sm text-gray-600 mt-1">Program, rincian dan lokasi diganti dengan isi file. Desa dicocokkan lewat nama dan penilaian yang sudah tersimpan tidak dihapus, tetapi perubahan lewat halaman ini yang tidak ada di file akan hilang.</p>
                     <form method="POST" action="{{ route('master-ppm.import') }}" enctype="multipart/form-data" class="mt-3 space-y-2">
                         @csrf
                         <input type="file" name="file" accept=".json,application/json" required class="block text-sm">

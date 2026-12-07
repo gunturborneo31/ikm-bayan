@@ -1,7 +1,4 @@
-@php
-    // Kept self-contained (no CDN scripts/styles) so the page also opens without internet.
-    $unsur = \App\Support\SurveyOptions::UNSUR;
-@endphp
+{{-- Kept self-contained (no CDN scripts/styles) so the page also opens without internet. --}}
 <!doctype html>
 <html lang="id">
 <head>
@@ -11,7 +8,7 @@
     <meta name="theme-color" content="#ea580c">
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" href="/assets/logo-bayan.png">
-    <title>Input Responden - E-SKM</title>
+    <title>Input Kuesioner IKM - E-SKM</title>
     <style>
         :root {
             --orange: #ea580c; --orange-soft: #fff7ed; --line: #fed7aa; --text: #1f2937; --muted: #6b7280;
@@ -94,14 +91,18 @@
         optgroup { font-weight: 700; }
         select:disabled { background: #f9fafb; color: var(--muted); }
         @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+        #kuesioner .kq-section { border-top: 1px solid #fde4cc; padding-top: 12px; margin-top: 12px; }
+        .legacy { background: var(--warn-bg); color: var(--warn); border-radius: 9px; padding: 9px 12px; font-size: 13px; font-weight: 600; margin-top: 14px; }
+        .legacy button { margin-left: 6px; font-size: 12px; padding: 5px 10px; }
     </style>
+    @include('partials.kuesioner-ikm.style')
 </head>
 <body>
 <header class="top">
     <div class="bar">
         <img src="/assets/logo-bayan.png" alt="">
-        <h1>Input Data Responden</h1>
-        <a href="/rekapTotal?jenkel=1&usia=1&pekerjaan=1&pendidikan=1&Tahun={{ \App\Support\SurveyFilter::year() }}&keterangan={{ urlencode(session('keterangan', 'admin')) }}">← Admin</a>
+        <h1>Input Kuesioner IKM PPM</h1>
+        <a href="/kuesioner">← Admin</a>
     </div>
     <div id="status" class="status online" role="status" aria-live="polite">
         <span class="dot"></span><span class="msg" id="statusMsg">Memeriksa koneksi…</span>
@@ -110,134 +111,24 @@
 </header>
 
 <main class="wrap">
+    <div id="legacyNote" class="legacy" hidden></div>
     <section class="card" id="formCard">
-        <h2>Form Responden</h2>
+        <h2>Form Kuesioner <span class="sub">1 kuesioner = 1 responden × 1 desa × 1 perusahaan</span></h2>
         <div id="editingNote" class="editing" hidden></div>
         <form id="form" novalidate>
-            <input type="hidden" id="responden_uuid" name="responden_uuid">
-        <div class="block">
-            <div class="block-title">1. Program yang dinilai</div>
             <div class="grid">
                 <div>
                     <label class="f" for="tanggal">Tanggal survei</label>
                     <input type="date" id="tanggal" name="tanggal" required>
+                    <div class="kq-err" data-err="tanggal" hidden></div>
                 </div>
-                <div>
-                    <label class="f" for="desa_id">Desa</label>
-                    <select id="desa_id" name="desa_id" required>
-                        <option value="">— Pilih desa —</option>
-                        @foreach ($catalog['desa'] as $id => $nama)
-                            <option value="{{ $id }}">{{ $nama }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="full">
-                    <label class="f" for="program_id">Program <span class="sub">(hanya program yang berjalan di desa terpilih)</span></label>
-                    <select id="program_id" name="program_id" required disabled>
-                        <option value="">— Pilih desa dulu —</option>
-                    </select>
-                </div>
-                <div class="full">
-                    <label class="f" for="rincian_id">Rincian program</label>
-                    <select id="rincian_id" name="rincian_id" required disabled>
-                        <option value="">— Pilih program dulu —</option>
-                    </select>
-                </div>
-                <div class="full">
-                    <span class="f">Menurut responden, perusahaan yang melaksanakan</span>
-                    <div class="chips" id="perusahaanChips" data-q="perusahaan_jawaban">
-                        <span class="sub">Pilih rincian program dulu.</span>
-                    </div>
-                </div>
+                <div class="sub" id="samaNote" hidden style="align-self:end">Melanjutkan responden yang sama untuk perusahaan lain.</div>
             </div>
-        </div>
-
-        <div class="block">
-            <div class="block-title">2. Identitas responden
-                <span class="sub" id="samaNote" hidden>· melanjutkan responden yang sama</span>
-            </div>
-            <div class="grid">
-                <div class="full">
-                    <span class="f">Jenis responden</span>
-                    <div class="chips" data-q="jenis_responden">
-                        @foreach ($jenisRespondenOptions as $i => $opt)
-                            <input type="radio" id="jr{{ $i }}" name="jenis_responden" value="{{ $opt }}">
-                            <label for="jr{{ $i }}">{{ $opt }}</label>
-                        @endforeach
-                    </div>
-                </div>
-                <div>
-                    <label class="f" for="nama">Nama</label>
-                    <input type="text" id="nama" name="nama" maxlength="150" required autocomplete="off">
-                </div>
-                <div>
-                    <label class="f" for="nohp">No. HP</label>
-                    <input type="tel" id="nohp" name="nohp" maxlength="16" inputmode="numeric" autocomplete="off">
-                </div>
-                <div class="full">
-                    <label class="f" for="alamat">Alamat <span class="sub">(RT / dusun; desa sudah dari pilihan di atas)</span></label>
-                    <input type="text" id="alamat" name="alamat" maxlength="300" autocomplete="off">
-                </div>
-                <div class="full">
-                    <span class="f">Jenis kelamin</span>
-                    <div class="chips">
-                        @foreach ($jenkelOptions as $i => $opt)
-                            <input type="radio" id="jk{{ $i }}" name="jenkel" value="{{ $opt }}" {{ $i === 0 ? 'checked' : '' }}>
-                            <label for="jk{{ $i }}">{{ $opt }}</label>
-                        @endforeach
-                    </div>
-                </div>
-                <div>
-                    <label class="f" for="usia">Usia</label>
-                    <select id="usia" name="usia">
-                        @foreach ($usiaOptions as $val => $label)
-                            <option value="{{ $val }}">{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="f" for="pendidikan">Pendidikan</label>
-                    <select id="pendidikan" name="pendidikan">
-                        @foreach ($pendidikanOptions as $opt)
-                            <option value="{{ $opt }}" {{ $opt === 'SMA / SMK' ? 'selected' : '' }}>{{ $opt }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="full">
-                    <label class="f" for="pekerjaan">Pekerjaan</label>
-                    <select id="pekerjaan" name="pekerjaan">
-                        @foreach ($pekerjaanOptions as $opt)
-                            <option value="{{ $opt }}" {{ $opt === 'Swasta' ? 'selected' : '' }}>{{ $opt }}</option>
-                        @endforeach
-                    </select>
-                </div>
-            </div>
-        </div>
-
-            <div class="block">
-                <div class="block-title">3. Penilaian (pilih satu jawaban per unsur)</div>
-                @foreach ($unsur as $no => [$judul, $jawaban])
-                    <div class="q" data-q="u{{ $no }}">
-                        <div class="t">{{ $no }}. {{ $judul }}</div>
-                        <div class="qq">{{ \App\Support\SurveyOptions::PERTANYAAN[$no] ?? '' }}</div>
-                        <div class="chips">
-                            @foreach ($jawaban as $idx => $teks)
-                                <input type="radio" id="u{{ $no }}-{{ $idx + 1 }}" name="u{{ $no }}" value="{{ $idx + 1 }}">
-                                <label for="u{{ $no }}-{{ $idx + 1 }}"><b>{{ $idx + 1 }}</b>{{ $teks }}</label>
-                            @endforeach
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-
-            <div style="margin-top:10px">
-                <label class="f" for="saran">Saran / masukan</label>
-                <textarea id="saran" name="saran" maxlength="600"></textarea>
-            </div>
+            <div id="kuesioner"></div>
 
             <div class="actions">
                 <button type="submit" class="btn-main" id="submitBtn" data-next="baru">Simpan</button>
-                <button type="submit" class="btn-light" id="submitLagi" data-next="lagi" title="Identitas & desa tetap, tinggal pilih program lain">Simpan &amp; nilai program lain</button>
+                <button type="submit" class="btn-light" id="submitLagi" data-next="lagi" title="Identitas, desa & tanggal tetap; tinggal pilih perusahaan lain">Simpan &amp; isi perusahaan lain</button>
                 <button type="button" class="btn-light" id="cancelEdit" hidden>Batal ubah</button>
             </div>
             <div id="flash" class="flash" hidden></div>
@@ -245,9 +136,9 @@
     </section>
 
     <section class="card">
-        <h2>Data Responden <button type="button" class="btn-light" id="refreshBtn" style="padding:6px 10px;font-size:12px">Muat ulang</button></h2>
+        <h2>Data Kuesioner <button type="button" class="btn-light" id="refreshBtn" style="padding:6px 10px;font-size:12px">Muat ulang</button></h2>
         <div class="summary" id="summary"></div>
-        <input type="search" id="search" placeholder="Cari nama atau no. HP…" autocomplete="off">
+        <input type="search" id="search" placeholder="Cari nama responden…" autocomplete="off">
 
         <div id="pendingWrap" hidden>
             <div class="list-title">Belum terkirim dari perangkat ini</div>
@@ -263,21 +154,24 @@
     </section>
 </main>
 
+@include('partials.kuesioner-ikm.script')
 <script>
 (() => {
     const API = '/admin/responden';
     const UNSUR = 9;
-    // Master PPM disisipkan di halaman agar pilihan tetap tersedia saat offline
-    const PPM = @json($catalog);
-    const TIDAK_TAHU = @json($tidakTahu);
-    const IDENTITAS = ['nama', 'nohp', 'alamat', 'jenkel', 'usia', 'pendidikan', 'pekerjaan', 'jenis_responden'];
+    // Daftar pertanyaan & master disisipkan di halaman agar pilihan tetap tersedia saat offline
+    const PERTANYAAN = @json($pertanyaan);
+    const MASTER = @json($master);
+    const IDENTITAS = ['nama_responden', 'usia', 'jenis_kelamin', 'pekerjaan', 'penerima_manfaat'];
     let csrf = document.querySelector('meta[name=csrf-token]').content;
 
     // ---------- IndexedDB (data kept on the device) ----------
     // Record shape: { key, serverId, data, state, error, savedAt }
     // state: 'synced' | 'create' | 'update' | 'delete'
+    // Nama database baru untuk kuesioner v2: antrean format lama tidak ikut terkirim ke endpoint baru.
+    const DB_NAME = 'eskm-admin-kuesioner-v2';
     const dbReady = new Promise((resolve, reject) => {
-        const req = indexedDB.open('eskm-admin-responden', 1);
+        const req = indexedDB.open(DB_NAME, 1);
         req.onupgradeneeded = () => req.result.createObjectStore('records', { keyPath: 'key' });
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
@@ -317,133 +211,52 @@
     let editingKey = null;
     let editingServer = null; // baris dari daftar sistem yang sedang diubah
 
-    // ---------- Pilihan berjenjang: desa -> program -> rincian -> perusahaan ----------
-    const desaSel = $('desa_id'), programSel = $('program_id'), rincianSel = $('rincian_id'), chipsEl = $('perusahaanChips');
-    const opt = (value, label) => `<option value="${esc(value)}">${esc(label)}</option>`;
-    const pelaksana = (rid, desaId) => (PPM.rincian[rid]?.pelaksana || {})[desaId] || [];
-    const rincianDiDesa = (desaId) => Object.keys(PPM.rincian).filter((rid) => pelaksana(rid, desaId).length);
+    // ---------- Form kuesioner (A1-A8, B1-B9, C1) ----------
+    const kq = KuesionerIkm($('kuesioner'), { pertanyaan: PERTANYAAN, master: MASTER });
+    const perusahaanNama = Object.fromEntries(MASTER.perusahaan.map((p) => [p.kode, p.nama]));
 
-    function isiProgram() {
-        const desaId = desaSel.value;
-        const programIds = new Set(rincianDiDesa(desaId).map((rid) => PPM.rincian[rid].program));
-        let html = '<option value="">— Pilih program —</option>';
-        let pilarAktif = null;
-        for (const [pid, p] of Object.entries(PPM.program)) {
-            if (!programIds.has(pid)) continue;
-            if (p.pilar !== pilarAktif) {
-                if (pilarAktif !== null) html += '</optgroup>';
-                html += `<optgroup label="${esc(PPM.pilar[p.pilar] || p.pilar)}">`;
-                pilarAktif = p.pilar;
-            }
-            html += opt(pid, p.nama);
-        }
-        if (pilarAktif !== null) html += '</optgroup>';
-        programSel.innerHTML = desaId ? (programIds.size ? html : '<option value="">Belum ada program di desa ini</option>') : '<option value="">— Pilih desa dulu —</option>';
-        programSel.disabled = !desaId || !programIds.size;
-        isiRincian();
-    }
-
-    function isiRincian() {
-        const desaId = desaSel.value, pid = programSel.value;
-        const ids = pid ? rincianDiDesa(desaId).filter((rid) => PPM.rincian[rid].program === pid) : [];
-        rincianSel.innerHTML = pid
-            ? (ids.length === 1 ? '' : '<option value="">— Pilih rincian —</option>') + ids.map((rid) => opt(rid, PPM.rincian[rid].nama)).join('')
-            : '<option value="">— Pilih program dulu —</option>';
-        rincianSel.disabled = !pid;
-        isiPerusahaan();
-    }
-
-    function isiPerusahaan() {
-        const kodes = rincianSel.value ? pelaksana(rincianSel.value, desaSel.value) : [];
-        if (!kodes.length) {
-            chipsEl.innerHTML = '<span class="sub">Pilih rincian program dulu.</span>';
-            return;
-        }
-        chipsEl.innerHTML = [...kodes, TIDAK_TAHU].map((k, i) => `
-            <input type="radio" id="pj${i}" name="perusahaan_jawaban" value="${esc(k)}">
-            <label for="pj${i}">${esc(k === TIDAK_TAHU ? 'Tidak tahu' : (PPM.perusahaan[k] ? k + ' · ' + PPM.perusahaan[k] : k))}</label>`).join('');
-    }
-
-    desaSel.addEventListener('change', isiProgram);
-    programSel.addEventListener('change', isiRincian);
-    rincianSel.addEventListener('change', isiPerusahaan);
-
-    // ---------- Form ----------
     const resetForm = () => {
-        form.reset();
+        kq.reset();
         $('tanggal').value = today();
-        $('responden_uuid').value = '';
         $('samaNote').hidden = true;
-        isiProgram();
         editingKey = null;
         editingServer = null;
         $('editingNote').hidden = true;
         $('cancelEdit').hidden = true;
         $('submitBtn').textContent = 'Simpan';
     };
-    const readForm = () => {
-        const fd = new FormData(form);
-        const data = {};
-        for (const k of ['tanggal', 'desa_id', 'program_id', 'rincian_id', 'perusahaan_jawaban', 'responden_uuid', ...IDENTITAS, 'saran']) {
-            data[k] = (fd.get(k) ?? '').toString().trim();
-        }
-        data.usia = Number(data.usia);
-        data.desa_id = data.desa_id ? Number(data.desa_id) : null;
-        for (let i = 1; i <= UNSUR; i++) data['u' + i] = fd.get('u' + i) ? Number(fd.get('u' + i)) : null;
-        return data;
-    };
-    const setValue = (k, v) => {
-        const els = form.elements[k];
-        if (!els) return;
-        if (els instanceof RadioNodeList) {
-            for (const el of els) el.checked = String(el.value) === String(v);
-        } else {
-            els.value = v ?? '';
-        }
-    };
+    const readForm = () => ({ tanggal: $('tanggal').value, ...kq.read() });
     const fillForm = (data) => {
-        form.reset();
-        // Pilihan berjenjang diisi berurutan supaya opsinya tersedia
-        setValue('desa_id', data.desa_id); isiProgram();
-        setValue('program_id', data.program_id || PPM.rincian[data.rincian_id]?.program); isiRincian();
-        setValue('rincian_id', data.rincian_id); isiPerusahaan();
-        for (const [k, v] of Object.entries(data)) {
-            if (!['desa_id', 'program_id', 'rincian_id'].includes(k)) setValue(k, v);
-        }
+        kq.fill(data);
+        $('tanggal').value = data.tanggal || today();
     };
     const checkForm = (data) => {
-        if (!data.tanggal) return ['tanggal', 'Tanggal survei wajib diisi.'];
-        if (data.tanggal > today()) return ['tanggal', 'Tanggal survei tidak boleh melebihi hari ini.'];
-        if (!data.desa_id) return ['desa_id', 'Desa wajib dipilih.'];
-        if (!data.program_id) return ['program_id', 'Program wajib dipilih.'];
-        if (!data.rincian_id) return ['rincian_id', 'Rincian program wajib dipilih.'];
-        if (!data.perusahaan_jawaban) return ['perusahaan_jawaban', 'Pilih perusahaan pelaksana, atau "Tidak tahu".'];
-        if (!data.jenis_responden) return ['jenis_responden', 'Jenis responden wajib dipilih.'];
-        if (!data.nama) return ['nama', 'Nama wajib diisi.'];
-        for (let i = 1; i <= UNSUR; i++) {
-            if (!data['u' + i]) return ['u' + i, 'Unsur ' + i + ' belum dipilih.'];
-        }
-        return null;
+        if (!data.tanggal) return { field: 'tanggal', message: 'Tanggal survei wajib diisi.' };
+        if (data.tanggal > today()) return { field: 'tanggal', message: 'Tanggal survei tidak boleh melebihi hari ini.' };
+        return kq.check();
     };
     const flash = (msg, type = 'ok') => {
         const el = $('flash');
         el.textContent = msg; el.className = 'flash ' + type; el.hidden = false;
         clearTimeout(flash.t); flash.t = setTimeout(() => { el.hidden = true; }, 6000);
     };
+    const showProblem = (problem) => {
+        const tgl = form.querySelector('[data-err="tanggal"]');
+        tgl.hidden = problem.field !== 'tanggal';
+        tgl.textContent = problem.field === 'tanggal' ? problem.message : '';
+        if (problem.field !== 'tanggal') kq.showErrors({ [problem.field]: problem.message });
+        flash(problem.message, 'warn');
+        const target = form.querySelector(`[data-err="${problem.field}"]:not([hidden])`) || form.querySelector(`[data-field="${problem.field}"]`);
+        target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    $('tanggal').addEventListener('change', () => { form.querySelector('[data-err="tanggal"]').hidden = true; });
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const lanjut = e.submitter?.dataset.next === 'lagi';
         const data = readForm();
-        // Satu responden = satu responden_uuid, dipakai bersama bila menilai program lain
-        if (!data.responden_uuid) data.responden_uuid = uuid();
         const problem = checkForm(data);
-        if (problem) {
-            flash(problem[1], 'warn');
-            const target = form.querySelector(`[data-q="${problem[0]}"]`) || form.elements[problem[0]];
-            (target.scrollIntoView ? target : target[0]).scrollIntoView({ behavior: 'smooth', block: 'center' });
-            return;
-        }
+        if (problem) return showProblem(problem);
 
         if (editingKey) {
             const rec = await getOne(editingKey);
@@ -465,25 +278,45 @@
         const wasEdit = !!editingKey;
         resetForm();
         if (lanjut) {
-            // Responden yang sama menilai program lain: identitas, desa & tanggal tetap
-            const keep = { tanggal: data.tanggal, desa_id: data.desa_id, responden_uuid: data.responden_uuid };
+            // Responden yang sama, perusahaan lain: identitas, desa & tanggal tetap
+            const keep = { tanggal: data.tanggal, desa_id: data.desa_id };
             for (const k of IDENTITAS) keep[k] = data[k];
             fillForm(keep);
             $('samaNote').hidden = false;
         }
         await render();
-        flash(online && !sessionExpired
-            ? (wasEdit ? 'Perubahan disimpan, sedang dikirim ke sistem…' : 'Data disimpan, sedang dikirim ke sistem…')
-            : 'Data disimpan di perangkat ini. Akan dikirim otomatis saat internet tersedia.', online && !sessionExpired ? 'ok' : 'warn');
-        if (lanjut) {
-            flash('Tersimpan. Identitas ' + (data.nama || '') + ' tetap, silakan pilih program lain.', online && !sessionExpired ? 'ok' : 'warn');
-            programSel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        } else {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+        const ok = online && !sessionExpired;
+        flash(lanjut
+            ? 'Tersimpan. Identitas ' + (data.nama_responden || '') + ' tetap, silakan pilih perusahaan lain.'
+            : ok ? (wasEdit ? 'Perubahan disimpan, sedang dikirim ke sistem…' : 'Kuesioner disimpan, sedang dikirim ke sistem…')
+                 : 'Kuesioner disimpan di perangkat ini. Akan dikirim otomatis saat internet tersedia.', ok ? 'ok' : 'warn');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         sync();
     });
     $('cancelEdit').addEventListener('click', resetForm);
+
+    // Antrean format lama (sebelum kuesioner v2) yang belum terkirim: tidak bisa dikirim ke
+    // endpoint baru, jadi tampilkan peringatan + tombol unduh agar datanya tidak hilang.
+    (async () => {
+        try {
+            if (indexedDB.databases && !(await indexedDB.databases()).some((d) => d.name === 'eskm-admin-responden')) return;
+            const req = indexedDB.open('eskm-admin-responden', 1);
+            req.onupgradeneeded = () => req.result.createObjectStore('records', { keyPath: 'key' });
+            const db = await reqP(req);
+            const rows = (await reqP(db.transaction('records').objectStore('records').getAll())).filter((r) => r.state !== 'synced');
+            if (!rows.length) return;
+            const note = $('legacyNote');
+            note.innerHTML = `Ada ${rows.length} data format lama (sebelum kuesioner v2) yang belum terkirim di perangkat ini dan tidak bisa dikirim lagi.`
+                + ' <button type="button" class="btn-light" id="legacyDownload">Unduh salinan (JSON)</button>';
+            note.hidden = false;
+            $('legacyDownload').addEventListener('click', () => {
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(new Blob([JSON.stringify(rows.map((r) => r.data), null, 2)], { type: 'application/json' }));
+                a.download = 'data-responden-format-lama-' + today() + '.json';
+                a.click();
+            });
+        } catch (_) { /* browser tanpa IndexedDB: abaikan */ }
+    })();
 
     // ---------- Daftar data ----------
     // Data di sistem dimuat per halaman (default 10) hanya saat halaman itu dibuka.
@@ -493,18 +326,13 @@
     let serverRows = [];
     let listState = 'idle'; // idle | loading | ok | error | cache
     let listMessage = '';
-    const CACHE_KEY = 'eskm-input-responden-halaman';
+    const CACHE_KEY = 'eskm-input-kuesioner-v2-halaman';
     const cacheSet = (v) => { try { localStorage.setItem(CACHE_KEY, JSON.stringify(v)); } catch (_) {} };
     const cacheGet = () => { try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (_) { return null; } };
 
-    const avg = (d) => {
-        const vals = Array.from({ length: UNSUR }, (_, i) => Number(d['u' + (i + 1)]) || 0).filter(Boolean);
-        return vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2) : '-';
-    };
-    const perusahaanText = (d) => {
-        if (d.perusahaan_dinilai) return ' · Dinilai: ' + esc(d.perusahaan_dinilai);
-        if (d.perusahaan_jawaban) return ' · Jawaban: ' + esc(d.perusahaan_jawaban === TIDAK_TAHU ? 'Tidak tahu' : d.perusahaan_jawaban);
-        return '';
+    const ikm = (d) => {
+        const vals = Array.from({ length: UNSUR }, (_, i) => Number(d['b' + (i + 1)]) || 0).filter(Boolean);
+        return vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length * 25).toFixed(2) : '-';
     };
     const fmtDate = (s) => s ? new Date(s + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
     const badgeLocal = (rec) => {
@@ -519,9 +347,9 @@
             <div class="item ${pending ? 'pending' : ''} ${deleting ? 'deleting' : ''}">
                 <div class="row1">
                     <div>
-                        <div class="name">${esc(d.nama || '(tanpa nama)')}</div>
-                        <div class="meta">${fmtDate(d.tanggal)} · ${esc(PPM.desa[d.desa_id] || 'Tanpa desa')} · Rata-rata ${avg(d)}${d.penginput ? ' · Input: ' + esc(d.penginput) : ''}</div>
-                        <div class="meta">${esc(PPM.rincian[d.rincian_id]?.nama || (d.rincian_id ? d.rincian_id : 'Data lama: belum ada program — klik Ubah untuk melengkapi'))}${perusahaanText(d)}</div>
+                        <div class="name">${esc(d.nama_responden || '(tanpa nama)')}</div>
+                        <div class="meta">${fmtDate(d.tanggal)} · ${esc(perusahaanNama[d.perusahaan_kode] || d.perusahaan_kode || '-')} · Desa ${esc(MASTER.desa[d.desa_id] || d.desa_nama || '-')}</div>
+                        <div class="meta">IKM ${ikm(d)} · A8: ${(d.rincian || []).length} program · C1: ${esc(d.c1 || '-')}${d.penginput ? ' · Input: ' + esc(d.penginput) : ''}</div>
                     </div>
                     ${badge}
                 </div>
@@ -544,7 +372,7 @@
         const pending = await pendingRecords();
         const q = $('search').value.trim().toLowerCase();
         const pendingShown = pending
-            .filter((r) => !q || (r.data.nama || '').toLowerCase().includes(q) || (r.data.nohp || '').includes(q))
+            .filter((r) => !q || (r.data.nama_responden || '').toLowerCase().includes(q))
             .sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
 
         $('pendingWrap').hidden = !pendingShown.length;
@@ -645,7 +473,7 @@
         editingKey = key;
         editingServer = serverRow;
         fillForm(data);
-        $('editingNote').textContent = 'Mode ubah: ' + (data.nama || '(tanpa nama)');
+        $('editingNote').textContent = 'Mode ubah: ' + (data.nama_responden || '(tanpa nama)');
         $('editingNote').hidden = false;
         $('cancelEdit').hidden = false;
         $('submitBtn').textContent = 'Simpan perubahan';
@@ -662,7 +490,7 @@
             if (!rec) return render();
             if (act === 'edit') startEdit(rec.key, rec.data);
             if (act === 'delete') {
-                if (!confirm('Hapus data "' + (rec.data.nama || '') + '"?')) return;
+                if (!confirm('Hapus kuesioner "' + (rec.data.nama_responden || '') + '"?')) return;
                 if (editingKey === rec.key) resetForm();
                 if (rec.state === 'create' && !syncing) {
                     await del(rec.key); // belum pernah terkirim, cukup dibuang
@@ -696,7 +524,7 @@
             else startEdit('srv-' + id, row, row);
         }
         if (act === 'delete') {
-            if (!confirm('Hapus data "' + (row.nama || '') + '"?')) return;
+            if (!confirm('Hapus kuesioner "' + (row.nama_responden || '') + '"?')) return;
             if (editingKey === (local?.key || 'srv-' + id)) resetForm();
             await put({ key: local?.key || 'srv-' + id, serverId: id, data: local?.data || row, state: 'delete', error: null, savedAt: Date.now() });
             await render();

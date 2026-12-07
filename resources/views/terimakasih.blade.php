@@ -77,21 +77,24 @@
                 <div id="progressBar" class="h-full bg-[#ff8800] rounded-full transition-none" style="width:100%"></div>
             </div>
             <p class="text-xs text-slate-400 -mt-4">
-                {{ !empty($responden) ? 'Survei selesai otomatis dalam' : 'Kembali ke halaman utama dalam' }}
-                <span id="countdown" class="font-bold text-[#ff8800]">{{ !empty($responden) ? 30 : 5 }}</span> detik
+                {{ !empty($responden) && $lainnya ? 'Survei selesai otomatis dalam' : 'Kembali ke halaman utama dalam' }}
+                <span id="countdown" class="font-bold text-[#ff8800]">{{ !empty($responden) && $lainnya ? 30 : 5 }}</span> detik
             </p>
 
-            @if (!empty($responden))
-                {{-- Responden yang sama bisa menilai program lain tanpa mengisi ulang identitas --}}
-                <a href="{{ url('/skm') }}" id="lanjut-btn"
+            @if (!empty($responden) && $lainnya)
+                {{-- Responden yang sama bisa mengisi kuesioner perusahaan lain di desanya tanpa mengisi ulang identitas --}}
+                <a href="{{ url('/skm?lanjut=1') }}" id="lanjut-btn"
                     class="w-full bg-[#ff8800] hover:bg-[#e07200] active:scale-95 text-white font-extrabold text-sm py-3 rounded-2xl shadow-md shadow-orange-200 transition-all duration-200">
-                    Nilai Program Lain
+                    Isi untuk Perusahaan Lain
                 </a>
                 <button id="ok-btn"
                     class="w-full -mt-2 bg-white border-2 border-[#ff8800] text-[#ff8800] hover:bg-orange-50 active:scale-95 font-extrabold text-sm py-3 rounded-2xl transition-all duration-200">
                     Selesai
                 </button>
-                <p class="text-xs text-slate-400 -mt-2">Sudah menilai {{ count($responden['dinilai'] ?? []) }} program sebagai {{ $responden['nama'] }}.</p>
+                <p class="text-xs text-slate-400 -mt-2">
+                    {{ $responden['nama_responden'] }} sudah mengisi {{ count($responden['sudah'] ?? []) }} kuesioner.
+                    Perusahaan lain di desa ini: {{ implode(', ', $lainnya) }}.
+                </p>
             @else
                 <button id="ok-btn"
                     class="w-full bg-[#ff8800] hover:bg-[#e07200] active:scale-95 text-white font-extrabold text-sm py-3 rounded-2xl shadow-md shadow-orange-200 transition-all duration-200">
@@ -107,7 +110,7 @@
     <script>
         (function () {
             var targetUrl = "{{ !empty($responden) ? route('skm.selesai') : url('/') }}";
-            var total = {{ !empty($responden) ? 30 : 5 }};
+            var total = {{ !empty($responden) && $lainnya ? 30 : 5 }};
             document.getElementById('lanjut-btn')?.addEventListener('click', function () {
                 clearInterval(timer);
             });

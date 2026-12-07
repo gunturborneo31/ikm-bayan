@@ -8,6 +8,13 @@ return [
      */
     'import_excel' => (bool) env('SKM_IMPORT_EXCEL', false),
 
+    /*
+     * Zona waktu lokasi survei (Tabang, Kutai Kartanegara = WITA). Dipakai untuk
+     * tanggal kuesioner IKM: tanggal otomatis survei online dan batas "tidak boleh
+     * melebihi hari ini" pada input petugas. Zona waktu aplikasi (config/app.php) tidak diubah.
+     */
+    'zona_waktu' => env('SKM_ZONA_WAKTU', 'Asia/Makassar'),
+
     'departments' => [
         'organisasi' => 'Bagian Organisasi',
         'umum' => 'Bagian Umum',

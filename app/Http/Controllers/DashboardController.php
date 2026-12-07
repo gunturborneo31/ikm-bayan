@@ -117,11 +117,8 @@ class DashboardController extends Controller
         Session::put('nama', $user->name);
         $user->forceFill(['last_login_at' => now()])->save();
 
-        $role = $user->keterangan ?? 'admin';
-
-        $tahun = date('Y');
-
-        return redirect("/rekapTotal?jenkel=1&usia=1&pekerjaan=1&pendidikan=1&Tahun={$tahun}&keterangan=" . urlencode($role));
+        // Halaman utama admin: Laporan IKM (kuesioner v2)
+        return redirect('/laporan-ikm');
     }
 
     public function logout(Request $request)

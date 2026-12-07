@@ -16,9 +16,8 @@ class NilaiUnsurController extends Controller
     {
                error_reporting(0);
 
-        // Filter tahunan (Tahun + Pilar); view masih membaca $_GET, jadi isi dengan nilai yang sudah divalidasi.
+        // Filter tahunan; view masih membaca $_GET, jadi isi dengan nilai yang sudah divalidasi.
         $_GET['Tahun'] = \App\Support\SurveyFilter::year();
-        $_GET['bagian'] = \App\Support\SurveyFilter::pilarCsv();
 
 $selects = \App\Support\SurveyFilter::query()
             ->paginate(10);

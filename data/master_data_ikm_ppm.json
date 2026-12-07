@@ -1,0 +1,2630 @@
+{
+  "sumber": "Daftar_Program_dan_Desa_IKM.xlsx, sheet \"Rev Summary Program\" (TABANG PROJECT - TAHUN 2025)",
+  "catatan": [
+    "Urutan isian mengikuti daftar pertanyaan: perusahaan dipilih dulu (A1), lalu desa disaring sesuai perusahaan (A2).",
+    "Rincian yang lokasinya hanya Ring 2/Ring 3, kecamatan, kabupaten, atau \"Desa Binaan\" tidak masuk pilihan A8; daftarnya ada di rincian_tanpa_desa.",
+    "Kategori A8 dipetakan dari pilar. Pilar Kelembagaan sementara dimasukkan ke Pemberdayaan.",
+    "Program OJT (Magang) di Ritan Baru tercatat untuk FSP dan TA, jadi muncul di kedua perusahaan."
+  ],
+  "perusahaan": [
+    {
+      "kode": "BT",
+      "nama": "PT Bara Tabang",
+      "desa": [
+        "Buluq Sen",
+        "Gunung Sari",
+        "Long Beleh Modang",
+        "Muara Siran",
+        "Senyiur",
+        "Tukung Ritan",
+        "Umaq Dian"
+      ]
+    },
+    {
+      "kode": "TA",
+      "nama": "PT Tiwa Abadi",
+      "desa": [
+        "Buluq Sen",
+        "Gunung Sari",
+        "Long Beleh Modang",
+        "Long Lalang",
+        "Muara Ritan",
+        "Ritan Baru",
+        "Sidomulyo",
+        "Tukung Ritan",
+        "Umaq Dian"
+      ]
+    },
+    {
+      "kode": "TJ",
+      "nama": "PT Tanur Jaya",
+      "desa": [
+        "Gunung Sari",
+        "Long Beleh Modang",
+        "Long Lalang"
+      ]
+    },
+    {
+      "kode": "FSP",
+      "nama": "PT Fajar Sakti Prima",
+      "desa": [
+        "Abit",
+        "Buluq Sen",
+        "Dusun Ruang",
+        "Long Lalang",
+        "Muara Ritan",
+        "Ritan Baru",
+        "Sebelang",
+        "Tanjung Pagar",
+        "Tukung Ritan",
+        "Umaq Dian"
+      ]
+    }
+  ],
+  "desa": [
+    {
+      "nama": "Abit",
+      "perusahaan": [
+        "FSP"
+      ]
+    },
+    {
+      "nama": "Buluq Sen",
+      "perusahaan": [
+        "BT",
+        "TA",
+        "FSP"
+      ]
+    },
+    {
+      "nama": "Dusun Ruang",
+      "perusahaan": [
+        "FSP"
+      ]
+    },
+    {
+      "nama": "Gunung Sari",
+      "perusahaan": [
+        "BT",
+        "TA",
+        "TJ"
+      ]
+    },
+    {
+      "nama": "Long Beleh Modang",
+      "perusahaan": [
+        "BT",
+        "TA",
+        "TJ"
+      ]
+    },
+    {
+      "nama": "Long Lalang",
+      "perusahaan": [
+        "TA",
+        "TJ",
+        "FSP"
+      ]
+    },
+    {
+      "nama": "Muara Ritan",
+      "perusahaan": [
+        "TA",
+        "FSP"
+      ]
+    },
+    {
+      "nama": "Muara Siran",
+      "perusahaan": [
+        "BT"
+      ]
+    },
+    {
+      "nama": "Ritan Baru",
+      "perusahaan": [
+        "TA",
+        "FSP"
+      ]
+    },
+    {
+      "nama": "Sebelang",
+      "perusahaan": [
+        "FSP"
+      ]
+    },
+    {
+      "nama": "Senyiur",
+      "perusahaan": [
+        "BT"
+      ]
+    },
+    {
+      "nama": "Sidomulyo",
+      "perusahaan": [
+        "TA"
+      ]
+    },
+    {
+      "nama": "Tanjung Pagar",
+      "perusahaan": [
+        "FSP"
+      ]
+    },
+    {
+      "nama": "Tukung Ritan",
+      "perusahaan": [
+        "BT",
+        "TA",
+        "FSP"
+      ]
+    },
+    {
+      "nama": "Umaq Dian",
+      "perusahaan": [
+        "BT",
+        "TA",
+        "FSP"
+      ]
+    }
+  ],
+  "kategori_a8": [
+    {
+      "kategori": "Pendidikan",
+      "pilar": [
+        "PENDIDIKAN"
+      ]
+    },
+    {
+      "kategori": "Pemberdayaan",
+      "pilar": [
+        "KEMANDIRIAN EKONOMI",
+        "PEMBENTUKAN KELEMBAGAAN KOMUNITAS MASYARAKAT DALAM MENUNJANG KEMANDIRIAN PPM",
+        "TINGKAT PENDAPATAN RIL ATAU PEKERJAAN"
+      ]
+    },
+    {
+      "kategori": "Lingkungan",
+      "pilar": [
+        "PEMBERIAN KESEMPATAN KEPADA MASYARAKAT SETEMPAT UNTUK IKUT BERPARTISIPASI DALAM PENGELOLAAN LINGKUNGAN KEHIDUPAN MASYARAKAT SEKITAR TAMBANG"
+      ]
+    },
+    {
+      "kategori": "Kesehatan",
+      "pilar": [
+        "KESEHATAN"
+      ]
+    },
+    {
+      "kategori": "Infrastruktur",
+      "pilar": [
+        "INFRASTRUKTUR UNTUK MENUNJANG PEMBANGUNAN"
+      ]
+    },
+    {
+      "kategori": "Sosial Budaya",
+      "pilar": [
+        "SOSIAL DAN BUDAYA"
+      ]
+    }
+  ],
+  "pilihan_program": {
+    "BT": {
+      "Buluq Sen": {
+        "Pendidikan": [
+          {
+            "id_rincian": "R001",
+            "rincian": "Bantuan Pendidikan Untuk Siswa/I SD, SMP Berprestasi"
+          },
+          {
+            "id_rincian": "R003",
+            "rincian": "Beasiswa S1"
+          }
+        ],
+        "Pemberdayaan": [
+          {
+            "id_rincian": "R046",
+            "rincian": "Program pengembangan pertanian sayuran & buah"
+          },
+          {
+            "id_rincian": "R049",
+            "rincian": "Budidaya Perternakan Ayam Petelur"
+          }
+        ],
+        "Lingkungan": [
+          {
+            "id_rincian": "R073",
+            "rincian": "Program pembuatan kompos dari kotoran ternak"
+          }
+        ],
+        "Kesehatan": [
+          {
+            "id_rincian": "R025",
+            "rincian": "Program Pengobatan"
+          },
+          {
+            "id_rincian": "R029",
+            "rincian": "Program 1 Day 1 Egg (selama 60 hari) bagi anak anak usia sekolah Paud/ TK/SD"
+          }
+        ]
+      },
+      "Gunung Sari": {
+        "Pendidikan": [
+          {
+            "id_rincian": "R005",
+            "rincian": "Beasiswa Anak Berkebutuhan Khusus"
+          }
+        ]
+      },
+      "Long Beleh Modang": {
+        "Kesehatan": [
+          {
+            "id_rincian": "R026",
+            "rincian": "Program Bayan Peduli Stunting"
+          }
+        ],
+        "Sosial Budaya": [
+          {
+            "id_rincian": "R068",
+            "rincian": "Kontribusi acara adat"
+          }
+        ]
+      },
+      "Muara Siran": {
+        "Pemberdayaan": [
+          {
+            "id_rincian": "R057",
+            "rincian": "Festival Danau Siran"
+          }
+        ]
+      },
+      "Senyiur": {
+        "Pendidikan": [
+          {
+            "id_rincian": "R009",
+            "rincian": "Pelatihan basic mechanic course (BMC)"
+          }
+        ]
+      },
+      "Tukung Ritan": {
+        "Pendidikan": [
+          {
+            "id_rincian": "R014",
+            "rincian": "Pembangunan SMK Bayan"
+          }
+        ]
+      },
+      "Umaq Dian": {
+        "Pendidikan": [
+          {
+            "id_rincian": "R001",
+            "rincian": "Bantuan Pendidikan Untuk Siswa/I SD, SMP Berprestasi"
+          },
+          {
+            "id_rincian": "R003",
+            "rincian": "Beasiswa S1"
+          }
+        ],
+        "Lingkungan": [
+          {
+            "id_rincian": "R072",
+            "rincian": "Pengadaan plang/poster penyuluhan kebersihan lingkungan"
+          }
+        ],
+        "Kesehatan": [
+          {
+            "id_rincian": "R025",
+            "rincian": "Program Pengobatan"
+          }
+        ],
+        "Sosial Budaya": [
+          {
+            "id_rincian": "R068",
+            "rincian": "Kontribusi acara adat"
+          }
+        ]
+      }
+    },
+    "TA": {
+      "Buluq Sen": {
+        "Pendidikan": [
+          {
+            "id_rincian": "R004",
+            "rincian": "Beasiswa PEP Bandung"
+          },
+          {
+            "id_rincian": "R010",
+            "rincian": "Pendampingan hidroponik buah dan Program Keahlian lainnya untuk penyandang disabilitas"
+          },
+          {
+            "id_rincian": "R019",
+            "rincian": "Pelatihan Ketrampilan Berbasis Kompetensi bagi putra putri Lulusan SMA / SMK sederajat (Hospitality)"
+          }
+        ],
+        "Pemberdayaan": [
+          {
+            "id_rincian": "R047",
+            "rincian": "Program Prioritas Pangan Untuk Penghijauan (Tahap 3 (P2) dari 3 )"
+          },
+          {
+            "id_rincian": "R056",
+            "rincian": "Program OJT (Magang)"
+          },
+          {
+            "id_rincian": "R058",
+            "rincian": "Bantuan Pemberian Peralatan dan Perlengkapan Usaha Bagi Pedagang Kecil"
+          },
+          {
+            "id_rincian": "R081",
+            "rincian": "Bimbingan Teknis Peningkatan Kapasitas Aparatur Desa/Kampung/Bumdes"
+          }
+        ],
+        "Kesehatan": [
+          {
+            "id_rincian": "R024",
+            "rincian": "Pemberian program makanan tambahan untuk Balita & Ibu Hamil dan Menyusui"
+          }
+        ],
+        "Infrastruktur": [
+          {
+            "id_rincian": "R083",
+            "rincian": "Program Peningkatan Jaringan Komunikasi dan Internet Melalui Pembangunan Tower Telkomsel"
+          }
+        ],
+        "Sosial Budaya": [
+          {
+            "id_rincian": "R068",
+            "rincian": "Kontribusi acara adat"
+          }
+        ]
+      },
+      "Gunung Sari": {
+        "Pendidikan": [
+          {
+            "id_rincian": "R004",
+            "rincian": "Beasiswa PEP Bandung"
+          },
+          {
+            "id_rincian": "R010",
+            "rincian": "Pendampingan hidroponik buah dan Program Keahlian lainnya untuk penyandang disabilitas"
+          },
+          {
+            "id_rincian": "R012",
+            "rincian": "Honorer Guru"
+          },
+          {
+            "id_rincian": "R019",
+            "rincian": "Pelatihan Ketrampilan Berbasis Kompetensi bagi putra putri Lulusan SMA / SMK sederajat (Hospitality)"
+          }
+        ],
+        "Pemberdayaan": [
+          {
+            "id_rincian": "R047",
+            "rincian": "Program Prioritas Pangan Untuk Penghijauan (Tahap 3 (P2) dari 3 )"
+          },
+          {
+            "id_rincian": "R081",
+            "rincian": "Bimbingan Teknis Peningkatan Kapasitas Aparatur Desa/Kampung/Bumdes"
+          }
+        ],
+        "Lingkungan": [
+          {
+            "id_rincian": "R078",
+            "rincian": "Program Pembuatan Implementasi IPAL komunal bagi Lingkungan Masyarakat dan Program MCK"
+          }
+        ],
+        "Kesehatan": [
+          {
+            "id_rincian": "R024",
+            "rincian": "Pemberian program makanan tambahan untuk Balita & Ibu Hamil dan Menyusui"
+          }
+        ],
+        "Infrastruktur": [
+          {
+            "id_rincian": "R083",
+            "rincian": "Program Peningkatan Jaringan Komunikasi dan Internet Melalui Pembangunan Tower Telkomsel"
+          },
+          {
+            "id_rincian": "R085",
+            "rincian": "Perbaikan Jalan"
+          },
+          {
+            "id_rincian": "R087",
+            "rincian": "Program Air Bersih"
+          },
+          {
+            "id_rincian": "R088",
+            "rincian": "Program Renovasi Kantor BPD Gunung Sari"
+          },
+          {
+            "id_rincian": "R089",
+            "rincian": "Pengadaan PJU Solar Cell & Home Solar System (street solar cell) sebanyak 300 Set"
+          }
+        ],
+        "Sosial Budaya": [
+          {
+            "id_rincian": "R067",
+            "rincian": "Pembangunan Gedung Budaya"
+          }
+        ]
+      },
+      "Long Beleh Modang": {
+        "Pendidikan": [
+          {
+            "id_rincian": "R001",
+            "rincian": "Bantuan Pendidikan Untuk Siswa/I SD, SMP Berprestasi"
+          },
+          {
+            "id_rincian": "R003",
+            "rincian": "Beasiswa S1"
+          },
+          {
+            "id_rincian": "R010",
+            "rincian": "Pendampingan hidroponik buah dan Program Keahlian lainnya untuk penyandang disabilitas"
+          }
+        ],
+        "Pemberdayaan": [
+          {
+            "id_rincian": "R081",
+            "rincian": "Bimbingan Teknis Peningkatan Kapasitas Aparatur Desa/Kampung/Bumdes"
+          }
+        ],
+        "Kesehatan": [
+          {
+            "id_rincian": "R024",
+            "rincian": "Pemberian program makanan tambahan untuk Balita & Ibu Hamil dan Menyusui"
+          },
+          {
+            "id_rincian": "R029",
+            "rincian": "Program 1 Day 1 Egg (selama 60 hari) bagi anak anak usia sekolah Paud/ TK/SD"
+          }
+        ],
+        "Infrastruktur": [
+          {
+            "id_rincian": "R083",
+            "rincian": "Program Peningkatan Jaringan Komunikasi dan Internet Melalui Pembangunan Tower Telkomsel"
+          },
+          {
+            "id_rincian": "R089",
+            "rincian": "Pengadaan PJU Solar Cell & Home Solar System (street solar cell) sebanyak 300 Set"
+          }
+        ]
+      },
+      "Long Lalang": {
+        "Sosial Budaya": [
+          {
+            "id_rincian": "R063",
+            "rincian": "Pembangunan Sarana dan Prasarana Ibadah"
+          }
+        ]
+      },
+      "Muara Ritan": {
+        "Pendidikan": [
+          {
+            "id_rincian": "R011",
+            "rincian": "Pengembangan dan Optimalisasi Pengelolaan Bank Sampah Muara Ritan Tahap 2"
+          }
+        ],
+        "Pemberdayaan": [
+          {
+            "id_rincian": "R058",
+            "rincian": "Bantuan Pemberian Peralatan dan Perlengkapan Usaha Bagi Pedagang Kecil"
+          }
+        ]
+      },
+      "Ritan Baru": {
+        "Pendidikan": [
+          {
+            "id_rincian": "R003",
+            "rincian": "Beasiswa S1"
+          },
+          {
+            "id_rincian": "R010",
+            "rincian": "Pendampingan hidroponik buah dan Program Keahlian lainnya untuk penyandang disabilitas"
+          },
+          {
+            "id_rincian": "R012",
+            "rincian": "Honorer Guru"
+          },
+          {
+            "id_rincian": "R013",
+            "rincian": "Renovasi dan Pembangunan Sekolah, SD/SMP/SMA"
+          },
+          {
+            "id_rincian": "R019",
+            "rincian": "Pelatihan Ketrampilan Berbasis Kompetensi bagi putra putri Lulusan SMA / SMK sederajat (Hospitality)"
+          }
+        ],
+        "Pemberdayaan": [
+          {
+            "id_rincian": "R047",
+            "rincian": "Program Prioritas Pangan Untuk Penghijauan (Tahap 3 (P2) dari 3 )"
+          },
+          {
+            "id_rincian": "R056",
+            "rincian": "Program OJT (Magang)"
+          },
+          {
+            "id_rincian": "R060",
+            "rincian": "Bantuan Fasilitas Sarana dan Prasarana Pendukung Untuk Pengembangan Wisata Gunung Pek (Tahap 1 dari 2 Tahap)"
+          },
+          {
+            "id_rincian": "R081",
+            "rincian": "Bimbingan Teknis Peningkatan Kapasitas Aparatur Desa/Kampung/Bumdes"
+          }
+        ],
+        "Lingkungan": [
+          {
+            "id_rincian": "R079",
+            "rincian": "Program Reboisasi Hutan Milik Desa/Hutan Adat"
+          }
+        ],
+        "Kesehatan": [
+          {
+            "id_rincian": "R024",
+            "rincian": "Pemberian program makanan tambahan untuk Balita & Ibu Hamil dan Menyusui"
+          },
+          {
+            "id_rincian": "R029",
+            "rincian": "Program 1 Day 1 Egg (selama 60 hari) bagi anak anak usia sekolah Paud/ TK/SD"
+          }
+        ],
+        "Infrastruktur": [
+          {
+            "id_rincian": "R083",
+            "rincian": "Program Peningkatan Jaringan Komunikasi dan Internet Melalui Pembangunan Tower Telkomsel"
+          },
+          {
+            "id_rincian": "R087",
+            "rincian": "Program Air Bersih"
+          },
+          {
+            "id_rincian": "R089",
+            "rincian": "Pengadaan PJU Solar Cell & Home Solar System (street solar cell) sebanyak 300 Set"
+          }
+        ],
+        "Sosial Budaya": [
+          {
+            "id_rincian": "R068",
+            "rincian": "Kontribusi acara adat"
+          }
+        ]
+      },
+      "Sidomulyo": {
+        "Pemberdayaan": [
+          {
+            "id_rincian": "R053",
+            "rincian": "Pengembangan dan Pendampingan Budidaya Peternakan Sapi"
+          }
+        ]
+      },
+      "Tukung Ritan": {
+        "Pendidikan": [
+          {
+            "id_rincian": "R002",
+            "rincian": "Beasiswa SMK Wikrama"
+          }
+        ],
+        "Pemberdayaan": [
+          {
+            "id_rincian": "R051",
+            "rincian": "Budidaya Peternakan Babi"
+          }
+        ],
+        "Lingkungan": [
+          {
+            "id_rincian": "R076",
+            "rincian": "Sekolah Adiwiyata SMP Negeri 02 Tabang (Tahap II)"
+          }
+        ],
+        "Kesehatan": [
+          {
+            "id_rincian": "R024",
+            "rincian": "Pemberian program makanan tambahan untuk Balita & Ibu Hamil dan Menyusui"
+          },
+          {
+            "id_rincian": "R029",
+            "rincian": "Program 1 Day 1 Egg (selama 60 hari) bagi anak anak usia sekolah Paud/ TK/SD"
+          }
+        ],
+        "Infrastruktur": [
+          {
+            "id_rincian": "R083",
+            "rincian": "Program Peningkatan Jaringan Komunikasi dan Internet Melalui Pembangunan Tower Telkomsel"
+          },
+          {
+            "id_rincian": "R087",
+            "rincian": "Program Air Bersih"
+          },
+          {
+            "id_rincian": "R089",
+            "rincian": "Pengadaan PJU Solar Cell & Home Solar System (street solar cell) sebanyak 300 Set"
+          }
+        ],
+        "Sosial Budaya": [
+          {
+            "id_rincian": "R067",
+            "rincian": "Pembangunan Gedung Budaya"
+          }
+        ]
+      },
+      "Umaq Dian": {
+        "Pendidikan": [
+          {
+            "id_rincian": "R004",
+            "rincian": "Beasiswa PEP Bandung"
+          },
+          {
+            "id_rincian": "R010",
+            "rincian": "Pendampingan hidroponik buah dan Program Keahlian lainnya untuk penyandang disabilitas"
+          }
+        ],
+        "Infrastruktur": [
+          {
+            "id_rincian": "R089",
+            "rincian": "Pengadaan PJU Solar Cell & Home Solar System (street solar cell) sebanyak 300 Set"
+          }
+        ]
+      }
+    },
+    "TJ": {
+      "Gunung Sari": {
+        "Pendidikan": [
+          {
+            "id_rincian": "R001",
+            "rincian": "Bantuan Pendidikan Untuk Siswa/I SD, SMP Berprestasi"
+          },
+          {
+            "id_rincian": "R003",
+            "rincian": "Beasiswa S1"
+          }
+        ],
+        "Pemberdayaan": [
+          {
+            "id_rincian": "R056",
+            "rincian": "Program OJT (Magang)"
+          }
+        ],
+        "Lingkungan": [
+          {
+            "id_rincian": "R075",
+            "rincian": "Program Pengelolaan Sampah Terpadu untuk Terwujudnya Gerakan Desa Bebas Sampah"
+          }
+        ],
+        "Kesehatan": [
+          {
+            "id_rincian": "R025",
+            "rincian": "Program Pengobatan"
+          },
+          {
+            "id_rincian": "R029",
+            "rincian": "Program 1 Day 1 Egg (selama 60 hari) bagi anak anak usia sekolah Paud/ TK/SD"
+          },
+          {
+            "id_rincian": "R031",
+            "rincian": "Program Bakti Sosial Yaitu Pemeriksaan Kesehatan Mata dan Pemberian Kacamata Gratis"
+          },
+          {
+            "id_rincian": "R036",
+            "rincian": "Pelatihan kesehatan untuk kader posyandu dan petugas kesehatan"
+          },
+          {
+            "id_rincian": "R038",
+            "rincian": "Pengadaan Sarana dan Prasarana Kesehatan"
+          }
+        ],
+        "Sosial Budaya": [
+          {
+            "id_rincian": "R068",
+            "rincian": "Kontribusi acara adat"
+          }
+        ]
+      },
+      "Long Beleh Modang": {
+        "Pendidikan": [
+          {
+            "id_rincian": "R013",
+            "rincian": "Renovasi dan Pembangunan Sekolah, SD/SMP/SMA"
+          },
+          {
+            "id_rincian": "R015",
+            "rincian": "Pengadaan Sarana Prasarana Sekolah"
+          },
+          {
+            "id_rincian": "R019",
+            "rincian": "Pelatihan Ketrampilan Berbasis Kompetensi bagi putra putri Lulusan SMA / SMK sederajat (Hospitality)"
+          }
+        ],
+        "Pemberdayaan": [
+          {
+            "id_rincian": "R051",
+            "rincian": "Budidaya Peternakan Babi"
+          },
+          {
+            "id_rincian": "R056",
+            "rincian": "Program OJT (Magang)"
+          },
+          {
+            "id_rincian": "R058",
+            "rincian": "Bantuan Pemberian Peralatan dan Perlengkapan Usaha Bagi Pedagang Kecil"
+          }
+        ],
+        "Lingkungan": [
+          {
+            "id_rincian": "R075",
+            "rincian": "Program Pengelolaan Sampah Terpadu untuk Terwujudnya Gerakan Desa Bebas Sampah"
+          }
+        ],
+        "Kesehatan": [
+          {
+            "id_rincian": "R025",
+            "rincian": "Program Pengobatan"
+          },
+          {
+            "id_rincian": "R028",
+            "rincian": "Kampanye Kesehatan"
+          },
+          {
+            "id_rincian": "R031",
+            "rincian": "Program Bakti Sosial Yaitu Pemeriksaan Kesehatan Mata dan Pemberian Kacamata Gratis"
+          },
+          {
+            "id_rincian": "R038",
+            "rincian": "Pengadaan Sarana dan Prasarana Kesehatan"
+          },
+          {
+            "id_rincian": "R039",
+            "rincian": "Pembangunan Sanitasi"
+          }
+        ],
+        "Infrastruktur": [
+          {
+            "id_rincian": "R087",
+            "rincian": "Program Air Bersih"
+          }
+        ],
+        "Sosial Budaya": [
+          {
+            "id_rincian": "R063",
+            "rincian": "Pembangunan Sarana dan Prasarana Ibadah"
+          }
+        ]
+      },
+      "Long Lalang": {
+        "Kesehatan": [
+          {
+            "id_rincian": "R036",
+            "rincian": "Pelatihan kesehatan untuk kader posyandu dan petugas kesehatan"
+          }
+        ]
+      }
+    },
+    "FSP": {
+      "Abit": {
+        "Pendidikan": [
+          {
+            "id_rincian": "R001",
+            "rincian": "Bantuan Pendidikan Untuk Siswa/I SD, SMP Berprestasi"
+          },
+          {
+            "id_rincian": "R003",
+            "rincian": "Beasiswa S1"
+          },
+          {
+            "id_rincian": "R019",
+            "rincian": "Pelatihan Ketrampilan Berbasis Kompetensi bagi putra putri Lulusan SMA / SMK sederajat (Hospitality)"
+          }
+        ],
+        "Pemberdayaan": [
+          {
+            "id_rincian": "R056",
+            "rincian": "Program OJT (Magang)"
+          }
+        ],
+        "Kesehatan": [
+          {
+            "id_rincian": "R024",
+            "rincian": "Pemberian program makanan tambahan untuk Balita & Ibu Hamil dan Menyusui"
+          },
+          {
+            "id_rincian": "R025",
+            "rincian": "Program Pengobatan"
+          },
+          {
+            "id_rincian": "R026",
+            "rincian": "Program Bayan Peduli Stunting"
+          },
+          {
+            "id_rincian": "R029",
+            "rincian": "Program 1 Day 1 Egg (selama 60 hari) bagi anak anak usia sekolah Paud/ TK/SD"
+          }
+        ],
+        "Infrastruktur": [
+          {
+            "id_rincian": "R082",
+            "rincian": "Pembangunan Tribun Sepak Bola Untuk Masyarakat Kampung Abit"
+          }
+        ]
+      },
+      "Buluq Sen": {
+        "Infrastruktur": [
+          {
+            "id_rincian": "R085",
+            "rincian": "Perbaikan Jalan"
+          }
+        ]
+      },
+      "Dusun Ruang": {
+        "Pendidikan": [
+          {
+            "id_rincian": "R012",
+            "rincian": "Honorer Guru"
+          },
+          {
+            "id_rincian": "R013",
+            "rincian": "Renovasi dan Pembangunan Sekolah, SD/SMP/SMA"
+          },
+          {
+            "id_rincian": "R017",
+            "rincian": "Biaya Operasional Rumah Belajar"
+          }
+        ],
+        "Kesehatan": [
+          {
+            "id_rincian": "R029",
+            "rincian": "Program 1 Day 1 Egg (selama 60 hari) bagi anak anak usia sekolah Paud/ TK/SD"
+          }
+        ]
+      },
+      "Long Lalang": {
+        "Pemberdayaan": [
+          {
+            "id_rincian": "R056",
+            "rincian": "Program OJT (Magang)"
+          },
+          {
+            "id_rincian": "R058",
+            "rincian": "Bantuan Pemberian Peralatan dan Perlengkapan Usaha Bagi Pedagang Kecil"
+          }
+        ]
+      },
+      "Muara Ritan": {
+        "Pemberdayaan": [
+          {
+            "id_rincian": "R045",
+            "rincian": "Pengembangan Konsep Rumah Pangan Lestari untuk Masyarakat"
+          }
+        ],
+        "Sosial Budaya": [
+          {
+            "id_rincian": "R068",
+            "rincian": "Kontribusi acara adat"
+          }
+        ]
+      },
+      "Ritan Baru": {
+        "Pemberdayaan": [
+          {
+            "id_rincian": "R043",
+            "rincian": "Lanjutan pengembangan persawahan Kelompok Tani Sinar Jaya (Program Multiyears 2023 - 2026)"
+          },
+          {
+            "id_rincian": "R056",
+            "rincian": "Program OJT (Magang)"
+          }
+        ],
+        "Infrastruktur": [
+          {
+            "id_rincian": "R086",
+            "rincian": "Pembangunan Tiang Bendera"
+          }
+        ]
+      },
+      "Sebelang": {
+        "Pendidikan": [
+          {
+            "id_rincian": "R007",
+            "rincian": "Proram Sosialisasi Tentang Keselamatan Berkendara ( Safety Riding) bagi Siswa/I di Sekolah Tingkat SMP dan SMA"
+          },
+          {
+            "id_rincian": "R016",
+            "rincian": "Pembangunan Gedung TPA"
+          },
+          {
+            "id_rincian": "R019",
+            "rincian": "Pelatihan Ketrampilan Berbasis Kompetensi bagi putra putri Lulusan SMA / SMK sederajat (Hospitality)"
+          }
+        ],
+        "Pemberdayaan": [
+          {
+            "id_rincian": "R044",
+            "rincian": "Pembangunan Tempat Gilingan Padi Kelompok Tani Harapan Bersama Ukuran 4 x 6"
+          },
+          {
+            "id_rincian": "R056",
+            "rincian": "Program OJT (Magang)"
+          }
+        ],
+        "Kesehatan": [
+          {
+            "id_rincian": "R024",
+            "rincian": "Pemberian program makanan tambahan untuk Balita & Ibu Hamil dan Menyusui"
+          },
+          {
+            "id_rincian": "R026",
+            "rincian": "Program Bayan Peduli Stunting"
+          },
+          {
+            "id_rincian": "R029",
+            "rincian": "Program 1 Day 1 Egg (selama 60 hari) bagi anak anak usia sekolah Paud/ TK/SD"
+          }
+        ]
+      },
+      "Tanjung Pagar": {
+        "Pendidikan": [
+          {
+            "id_rincian": "R012",
+            "rincian": "Honorer Guru"
+          },
+          {
+            "id_rincian": "R019",
+            "rincian": "Pelatihan Ketrampilan Berbasis Kompetensi bagi putra putri Lulusan SMA / SMK sederajat (Hospitality)"
+          },
+          {
+            "id_rincian": "R020",
+            "rincian": "Pelatihan Pengelolaan Sampah Domestik dan Pembuatan Kompos"
+          }
+        ],
+        "Pemberdayaan": [
+          {
+            "id_rincian": "R048",
+            "rincian": "Lanjutan Peternakan Kambing"
+          },
+          {
+            "id_rincian": "R054",
+            "rincian": "Budidaya Ikan Air Tawar"
+          },
+          {
+            "id_rincian": "R056",
+            "rincian": "Program OJT (Magang)"
+          }
+        ],
+        "Kesehatan": [
+          {
+            "id_rincian": "R024",
+            "rincian": "Pemberian program makanan tambahan untuk Balita & Ibu Hamil dan Menyusui"
+          },
+          {
+            "id_rincian": "R025",
+            "rincian": "Program Pengobatan"
+          },
+          {
+            "id_rincian": "R026",
+            "rincian": "Program Bayan Peduli Stunting"
+          },
+          {
+            "id_rincian": "R029",
+            "rincian": "Program 1 Day 1 Egg (selama 60 hari) bagi anak anak usia sekolah Paud/ TK/SD"
+          },
+          {
+            "id_rincian": "R039",
+            "rincian": "Pembangunan Sanitasi"
+          }
+        ],
+        "Infrastruktur": [
+          {
+            "id_rincian": "R084",
+            "rincian": "Rehap/Bedah Rumah Layak Huni Bagi Warga Yang Tidak Mampu"
+          }
+        ],
+        "Sosial Budaya": [
+          {
+            "id_rincian": "R062",
+            "rincian": "Pengadaan Sarana dan Prasarana Ibadah"
+          }
+        ]
+      },
+      "Tukung Ritan": {
+        "Pemberdayaan": [
+          {
+            "id_rincian": "R043",
+            "rincian": "Lanjutan pengembangan persawahan Kelompok Tani Sinar Jaya (Program Multiyears 2023 - 2026)"
+          }
+        ],
+        "Sosial Budaya": [
+          {
+            "id_rincian": "R068",
+            "rincian": "Kontribusi acara adat"
+          }
+        ]
+      },
+      "Umaq Dian": {
+        "Pemberdayaan": [
+          {
+            "id_rincian": "R042",
+            "rincian": "Pengadaan Pembelian Bibit Kelapa Sawit Untuk Masyarakat"
+          },
+          {
+            "id_rincian": "R049",
+            "rincian": "Budidaya Perternakan Ayam Petelur"
+          },
+          {
+            "id_rincian": "R051",
+            "rincian": "Budidaya Peternakan Babi"
+          },
+          {
+            "id_rincian": "R056",
+            "rincian": "Program OJT (Magang)"
+          }
+        ],
+        "Kesehatan": [
+          {
+            "id_rincian": "R038",
+            "rincian": "Pengadaan Sarana dan Prasarana Kesehatan"
+          }
+        ],
+        "Infrastruktur": [
+          {
+            "id_rincian": "R083",
+            "rincian": "Program Peningkatan Jaringan Komunikasi dan Internet Melalui Pembangunan Tower Telkomsel"
+          },
+          {
+            "id_rincian": "R085",
+            "rincian": "Perbaikan Jalan"
+          }
+        ],
+        "Sosial Budaya": [
+          {
+            "id_rincian": "R062",
+            "rincian": "Pengadaan Sarana dan Prasarana Ibadah"
+          }
+        ]
+      }
+    }
+  },
+  "rincian_per_lokasi": [
+    {
+      "id_rincian": "R001",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Beasiswa",
+      "rincian": "Bantuan Pendidikan Untuk Siswa/I SD, SMP Berprestasi",
+      "perusahaan": "FSP",
+      "desa": [
+        "Abit"
+      ]
+    },
+    {
+      "id_rincian": "R001",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Beasiswa",
+      "rincian": "Bantuan Pendidikan Untuk Siswa/I SD, SMP Berprestasi",
+      "perusahaan": "BT",
+      "desa": [
+        "Umaq Dian",
+        "Buluq Sen"
+      ]
+    },
+    {
+      "id_rincian": "R001",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Beasiswa",
+      "rincian": "Bantuan Pendidikan Untuk Siswa/I SD, SMP Berprestasi",
+      "perusahaan": "TA",
+      "desa": [
+        "Long Beleh Modang"
+      ]
+    },
+    {
+      "id_rincian": "R001",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Beasiswa",
+      "rincian": "Bantuan Pendidikan Untuk Siswa/I SD, SMP Berprestasi",
+      "perusahaan": "TJ",
+      "desa": [
+        "Gunung Sari"
+      ]
+    },
+    {
+      "id_rincian": "R002",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Beasiswa",
+      "rincian": "Beasiswa SMK Wikrama",
+      "perusahaan": "TA",
+      "desa": [
+        "Tukung Ritan"
+      ]
+    },
+    {
+      "id_rincian": "R003",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Beasiswa",
+      "rincian": "Beasiswa S1",
+      "perusahaan": "FSP",
+      "desa": [
+        "Abit"
+      ]
+    },
+    {
+      "id_rincian": "R003",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Beasiswa",
+      "rincian": "Beasiswa S1",
+      "perusahaan": "BT",
+      "desa": [
+        "Umaq Dian",
+        "Buluq Sen"
+      ]
+    },
+    {
+      "id_rincian": "R003",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Beasiswa",
+      "rincian": "Beasiswa S1",
+      "perusahaan": "TA",
+      "desa": [
+        "Long Beleh Modang",
+        "Ritan Baru"
+      ]
+    },
+    {
+      "id_rincian": "R003",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Beasiswa",
+      "rincian": "Beasiswa S1",
+      "perusahaan": "TJ",
+      "desa": [
+        "Gunung Sari"
+      ]
+    },
+    {
+      "id_rincian": "R004",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Beasiswa",
+      "rincian": "Beasiswa PEP Bandung",
+      "perusahaan": "TA",
+      "desa": [
+        "Umaq Dian",
+        "Buluq Sen",
+        "Gunung Sari"
+      ]
+    },
+    {
+      "id_rincian": "R005",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Beasiswa",
+      "rincian": "Beasiswa Anak Berkebutuhan Khusus",
+      "perusahaan": "BT",
+      "desa": [
+        "Gunung Sari"
+      ]
+    },
+    {
+      "id_rincian": "R007",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Pendidikan, Pelatihan Keterampilan dan Keahlian Dasar",
+      "rincian": "Proram Sosialisasi Tentang Keselamatan Berkendara ( Safety Riding) bagi Siswa/I di Sekolah Tingkat SMP dan SMA",
+      "perusahaan": "FSP",
+      "desa": [
+        "Sebelang"
+      ]
+    },
+    {
+      "id_rincian": "R009",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Pendidikan, Pelatihan Keterampilan dan Keahlian Dasar",
+      "rincian": "Pelatihan basic mechanic course (BMC)",
+      "perusahaan": "BT",
+      "desa": [
+        "Senyiur"
+      ]
+    },
+    {
+      "id_rincian": "R010",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Pendidikan, Pelatihan Keterampilan dan Keahlian Dasar",
+      "rincian": "Pendampingan hidroponik buah dan Program Keahlian lainnya untuk penyandang disabilitas",
+      "perusahaan": "TA",
+      "desa": [
+        "Gunung Sari",
+        "Buluq Sen",
+        "Long Beleh Modang",
+        "Ritan Baru",
+        "Umaq Dian"
+      ]
+    },
+    {
+      "id_rincian": "R011",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Pendidikan, Pelatihan Keterampilan dan Keahlian Dasar",
+      "rincian": "Pengembangan dan Optimalisasi Pengelolaan Bank Sampah Muara Ritan Tahap 2",
+      "perusahaan": "TA",
+      "desa": [
+        "Muara Ritan"
+      ]
+    },
+    {
+      "id_rincian": "R012",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Bantuan Tenaga Pendidik",
+      "rincian": "Honorer Guru",
+      "perusahaan": "FSP",
+      "desa": [
+        "Dusun Ruang",
+        "Tanjung Pagar"
+      ]
+    },
+    {
+      "id_rincian": "R012",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Bantuan Tenaga Pendidik",
+      "rincian": "Honorer Guru",
+      "perusahaan": "TA",
+      "desa": [
+        "Ritan Baru",
+        "Gunung Sari"
+      ]
+    },
+    {
+      "id_rincian": "R013",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Bantuan Sarana atau Prasarana Pendidikan",
+      "rincian": "Renovasi dan Pembangunan Sekolah, SD/SMP/SMA",
+      "perusahaan": "FSP",
+      "desa": [
+        "Dusun Ruang"
+      ]
+    },
+    {
+      "id_rincian": "R013",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Bantuan Sarana atau Prasarana Pendidikan",
+      "rincian": "Renovasi dan Pembangunan Sekolah, SD/SMP/SMA",
+      "perusahaan": "TA",
+      "desa": [
+        "Ritan Baru"
+      ]
+    },
+    {
+      "id_rincian": "R013",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Bantuan Sarana atau Prasarana Pendidikan",
+      "rincian": "Renovasi dan Pembangunan Sekolah, SD/SMP/SMA",
+      "perusahaan": "TJ",
+      "desa": [
+        "Long Beleh Modang"
+      ]
+    },
+    {
+      "id_rincian": "R014",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Bantuan Sarana atau Prasarana Pendidikan",
+      "rincian": "Pembangunan SMK Bayan",
+      "perusahaan": "BT",
+      "desa": [
+        "Tukung Ritan"
+      ]
+    },
+    {
+      "id_rincian": "R015",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Bantuan Sarana atau Prasarana Pendidikan",
+      "rincian": "Pengadaan Sarana Prasarana Sekolah",
+      "perusahaan": "TJ",
+      "desa": [
+        "Long Beleh Modang"
+      ]
+    },
+    {
+      "id_rincian": "R016",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Bantuan Sarana atau Prasarana Pendidikan",
+      "rincian": "Pembangunan Gedung TPA",
+      "perusahaan": "FSP",
+      "desa": [
+        "Sebelang"
+      ]
+    },
+    {
+      "id_rincian": "R017",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Bantuan Sarana atau Prasarana Pendidikan",
+      "rincian": "Biaya Operasional Rumah Belajar",
+      "perusahaan": "FSP",
+      "desa": [
+        "Dusun Ruang"
+      ]
+    },
+    {
+      "id_rincian": "R019",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Pelatihan dan Kemandirian Masyarakat",
+      "rincian": "Pelatihan Ketrampilan Berbasis Kompetensi bagi putra putri Lulusan SMA / SMK sederajat (Hospitality)",
+      "perusahaan": "FSP",
+      "desa": [
+        "Tanjung Pagar",
+        "Sebelang",
+        "Abit"
+      ]
+    },
+    {
+      "id_rincian": "R019",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Pelatihan dan Kemandirian Masyarakat",
+      "rincian": "Pelatihan Ketrampilan Berbasis Kompetensi bagi putra putri Lulusan SMA / SMK sederajat (Hospitality)",
+      "perusahaan": "TA",
+      "desa": [
+        "Buluq Sen",
+        "Gunung Sari",
+        "Ritan Baru"
+      ]
+    },
+    {
+      "id_rincian": "R019",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Pelatihan dan Kemandirian Masyarakat",
+      "rincian": "Pelatihan Ketrampilan Berbasis Kompetensi bagi putra putri Lulusan SMA / SMK sederajat (Hospitality)",
+      "perusahaan": "TJ",
+      "desa": [
+        "Long Beleh Modang"
+      ]
+    },
+    {
+      "id_rincian": "R020",
+      "kategori": "Pendidikan",
+      "pilar": "PENDIDIKAN",
+      "program": "Pelatihan dan Kemandirian Masyarakat",
+      "rincian": "Pelatihan Pengelolaan Sampah Domestik dan Pembuatan Kompos",
+      "perusahaan": "FSP",
+      "desa": [
+        "Tanjung Pagar"
+      ]
+    },
+    {
+      "id_rincian": "R024",
+      "kategori": "Kesehatan",
+      "pilar": "KESEHATAN",
+      "program": "Kesehatan Masyarakat Sekitar Tambang",
+      "rincian": "Pemberian program makanan tambahan untuk Balita & Ibu Hamil dan Menyusui",
+      "perusahaan": "FSP",
+      "desa": [
+        "Abit",
+        "Tanjung Pagar",
+        "Sebelang"
+      ]
+    },
+    {
+      "id_rincian": "R024",
+      "kategori": "Kesehatan",
+      "pilar": "KESEHATAN",
+      "program": "Kesehatan Masyarakat Sekitar Tambang",
+      "rincian": "Pemberian program makanan tambahan untuk Balita & Ibu Hamil dan Menyusui",
+      "perusahaan": "TA",
+      "desa": [
+        "Gunung Sari",
+        "Long Beleh Modang",
+        "Buluq Sen",
+        "Ritan Baru",
+        "Tukung Ritan"
+      ]
+    },
+    {
+      "id_rincian": "R025",
+      "kategori": "Kesehatan",
+      "pilar": "KESEHATAN",
+      "program": "Kesehatan Masyarakat Sekitar Tambang",
+      "rincian": "Program Pengobatan",
+      "perusahaan": "FSP",
+      "desa": [
+        "Abit",
+        "Tanjung Pagar"
+      ]
+    },
+    {
+      "id_rincian": "R025",
+      "kategori": "Kesehatan",
+      "pilar": "KESEHATAN",
+      "program": "Kesehatan Masyarakat Sekitar Tambang",
+      "rincian": "Program Pengobatan",
+      "perusahaan": "BT",
+      "desa": [
+        "Buluq Sen",
+        "Umaq Dian"
+      ]
+    },
+    {
+      "id_rincian": "R025",
+      "kategori": "Kesehatan",
+      "pilar": "KESEHATAN",
+      "program": "Kesehatan Masyarakat Sekitar Tambang",
+      "rincian": "Program Pengobatan",
+      "perusahaan": "TJ",
+      "desa": [
+        "Gunung Sari",
+        "Long Beleh Modang"
+      ]
+    },
+    {
+      "id_rincian": "R026",
+      "kategori": "Kesehatan",
+      "pilar": "KESEHATAN",
+      "program": "Kesehatan Masyarakat Sekitar Tambang",
+      "rincian": "Program Bayan Peduli Stunting",
+      "perusahaan": "FSP",
+      "desa": [
+        "Abit",
+        "Tanjung Pagar",
+        "Sebelang"
+      ]
+    },
+    {
+      "id_rincian": "R026",
+      "kategori": "Kesehatan",
+      "pilar": "KESEHATAN",
+      "program": "Kesehatan Masyarakat Sekitar Tambang",
+      "rincian": "Program Bayan Peduli Stunting",
+      "perusahaan": "BT",
+      "desa": [
+        "Long Beleh Modang"
+      ]
+    },
+    {
+      "id_rincian": "R028",
+      "kategori": "Kesehatan",
+      "pilar": "KESEHATAN",
+      "program": "Kesehatan Masyarakat Sekitar Tambang",
+      "rincian": "Kampanye Kesehatan",
+      "perusahaan": "TJ",
+      "desa": [
+        "Long Beleh Modang"
+      ]
+    },
+    {
+      "id_rincian": "R029",
+      "kategori": "Kesehatan",
+      "pilar": "KESEHATAN",
+      "program": "Kesehatan Masyarakat Sekitar Tambang",
+      "rincian": "Program 1 Day 1 Egg (selama 60 hari) bagi anak anak usia sekolah Paud/ TK/SD",
+      "perusahaan": "FSP",
+      "desa": [
+        "Dusun Ruang",
+        "Sebelang",
+        "Tanjung Pagar",
+        "Abit"
+      ]
+    },
+    {
+      "id_rincian": "R029",
+      "kategori": "Kesehatan",
+      "pilar": "KESEHATAN",
+      "program": "Kesehatan Masyarakat Sekitar Tambang",
+      "rincian": "Program 1 Day 1 Egg (selama 60 hari) bagi anak anak usia sekolah Paud/ TK/SD",
+      "perusahaan": "BT",
+      "desa": [
+        "Buluq Sen"
+      ]
+    },
+    {
+      "id_rincian": "R029",
+      "kategori": "Kesehatan",
+      "pilar": "KESEHATAN",
+      "program": "Kesehatan Masyarakat Sekitar Tambang",
+      "rincian": "Program 1 Day 1 Egg (selama 60 hari) bagi anak anak usia sekolah Paud/ TK/SD",
+      "perusahaan": "TA",
+      "desa": [
+        "Ritan Baru",
+        "Tukung Ritan",
+        "Long Beleh Modang"
+      ]
+    },
+    {
+      "id_rincian": "R029",
+      "kategori": "Kesehatan",
+      "pilar": "KESEHATAN",
+      "program": "Kesehatan Masyarakat Sekitar Tambang",
+      "rincian": "Program 1 Day 1 Egg (selama 60 hari) bagi anak anak usia sekolah Paud/ TK/SD",
+      "perusahaan": "TJ",
+      "desa": [
+        "Gunung Sari"
+      ]
+    },
+    {
+      "id_rincian": "R031",
+      "kategori": "Kesehatan",
+      "pilar": "KESEHATAN",
+      "program": "Kesehatan Masyarakat Sekitar Tambang",
+      "rincian": "Program Bakti Sosial Yaitu Pemeriksaan Kesehatan Mata dan Pemberian Kacamata Gratis",
+      "perusahaan": "TJ",
+      "desa": [
+        "Long Beleh Modang",
+        "Gunung Sari"
+      ]
+    },
+    {
+      "id_rincian": "R036",
+      "kategori": "Kesehatan",
+      "pilar": "KESEHATAN",
+      "program": "Tenaga Kesehatan",
+      "rincian": "Pelatihan kesehatan untuk kader posyandu dan petugas kesehatan",
+      "perusahaan": "TJ",
+      "desa": [
+        "Gunung Sari",
+        "Long Lalang"
+      ]
+    },
+    {
+      "id_rincian": "R038",
+      "kategori": "Kesehatan",
+      "pilar": "KESEHATAN",
+      "program": "Sarana dan prasarana kesehatan",
+      "rincian": "Pengadaan Sarana dan Prasarana Kesehatan",
+      "perusahaan": "FSP",
+      "desa": [
+        "Umaq Dian"
+      ]
+    },
+    {
+      "id_rincian": "R038",
+      "kategori": "Kesehatan",
+      "pilar": "KESEHATAN",
+      "program": "Sarana dan prasarana kesehatan",
+      "rincian": "Pengadaan Sarana dan Prasarana Kesehatan",
+      "perusahaan": "TJ",
+      "desa": [
+        "Gunung Sari",
+        "Long Beleh Modang"
+      ]
+    },
+    {
+      "id_rincian": "R039",
+      "kategori": "Kesehatan",
+      "pilar": "KESEHATAN",
+      "program": "Sarana dan prasarana kesehatan",
+      "rincian": "Pembangunan Sanitasi",
+      "perusahaan": "FSP",
+      "desa": [
+        "Tanjung Pagar"
+      ]
+    },
+    {
+      "id_rincian": "R039",
+      "kategori": "Kesehatan",
+      "pilar": "KESEHATAN",
+      "program": "Sarana dan prasarana kesehatan",
+      "rincian": "Pembangunan Sanitasi",
+      "perusahaan": "TJ",
+      "desa": [
+        "Long Beleh Modang"
+      ]
+    },
+    {
+      "id_rincian": "R042",
+      "kategori": "Pemberdayaan",
+      "pilar": "TINGKAT PENDAPATAN RIL ATAU PEKERJAAN",
+      "program": "Perkebunan",
+      "rincian": "Pengadaan Pembelian Bibit Kelapa Sawit Untuk Masyarakat",
+      "perusahaan": "FSP",
+      "desa": [
+        "Umaq Dian"
+      ]
+    },
+    {
+      "id_rincian": "R043",
+      "kategori": "Pemberdayaan",
+      "pilar": "TINGKAT PENDAPATAN RIL ATAU PEKERJAAN",
+      "program": "Pertanian",
+      "rincian": "Lanjutan pengembangan persawahan Kelompok Tani Sinar Jaya (Program Multiyears 2023 - 2026)",
+      "perusahaan": "FSP",
+      "desa": [
+        "Tukung Ritan",
+        "Ritan Baru"
+      ]
+    },
+    {
+      "id_rincian": "R044",
+      "kategori": "Pemberdayaan",
+      "pilar": "TINGKAT PENDAPATAN RIL ATAU PEKERJAAN",
+      "program": "Pertanian",
+      "rincian": "Pembangunan Tempat Gilingan Padi Kelompok Tani Harapan Bersama Ukuran 4 x 6",
+      "perusahaan": "FSP",
+      "desa": [
+        "Sebelang"
+      ]
+    },
+    {
+      "id_rincian": "R045",
+      "kategori": "Pemberdayaan",
+      "pilar": "TINGKAT PENDAPATAN RIL ATAU PEKERJAAN",
+      "program": "Pertanian",
+      "rincian": "Pengembangan Konsep Rumah Pangan Lestari untuk Masyarakat",
+      "perusahaan": "FSP",
+      "desa": [
+        "Muara Ritan"
+      ]
+    },
+    {
+      "id_rincian": "R046",
+      "kategori": "Pemberdayaan",
+      "pilar": "TINGKAT PENDAPATAN RIL ATAU PEKERJAAN",
+      "program": "Pertanian",
+      "rincian": "Program pengembangan pertanian sayuran & buah",
+      "perusahaan": "BT",
+      "desa": [
+        "Buluq Sen"
+      ]
+    },
+    {
+      "id_rincian": "R047",
+      "kategori": "Pemberdayaan",
+      "pilar": "TINGKAT PENDAPATAN RIL ATAU PEKERJAAN",
+      "program": "Pertanian",
+      "rincian": "Program Prioritas Pangan Untuk Penghijauan (Tahap 3 (P2) dari 3 )",
+      "perusahaan": "TA",
+      "desa": [
+        "Ritan Baru",
+        "Buluq Sen",
+        "Gunung Sari"
+      ]
+    },
+    {
+      "id_rincian": "R048",
+      "kategori": "Pemberdayaan",
+      "pilar": "TINGKAT PENDAPATAN RIL ATAU PEKERJAAN",
+      "program": "Peternakan",
+      "rincian": "Lanjutan Peternakan Kambing",
+      "perusahaan": "FSP",
+      "desa": [
+        "Tanjung Pagar"
+      ]
+    },
+    {
+      "id_rincian": "R049",
+      "kategori": "Pemberdayaan",
+      "pilar": "TINGKAT PENDAPATAN RIL ATAU PEKERJAAN",
+      "program": "Peternakan",
+      "rincian": "Budidaya Perternakan Ayam Petelur",
+      "perusahaan": "FSP",
+      "desa": [
+        "Umaq Dian"
+      ]
+    },
+    {
+      "id_rincian": "R049",
+      "kategori": "Pemberdayaan",
+      "pilar": "TINGKAT PENDAPATAN RIL ATAU PEKERJAAN",
+      "program": "Peternakan",
+      "rincian": "Budidaya Perternakan Ayam Petelur",
+      "perusahaan": "BT",
+      "desa": [
+        "Buluq Sen"
+      ]
+    },
+    {
+      "id_rincian": "R051",
+      "kategori": "Pemberdayaan",
+      "pilar": "TINGKAT PENDAPATAN RIL ATAU PEKERJAAN",
+      "program": "Peternakan",
+      "rincian": "Budidaya Peternakan Babi",
+      "perusahaan": "FSP",
+      "desa": [
+        "Umaq Dian"
+      ]
+    },
+    {
+      "id_rincian": "R051",
+      "kategori": "Pemberdayaan",
+      "pilar": "TINGKAT PENDAPATAN RIL ATAU PEKERJAAN",
+      "program": "Peternakan",
+      "rincian": "Budidaya Peternakan Babi",
+      "perusahaan": "TA",
+      "desa": [
+        "Tukung Ritan"
+      ]
+    },
+    {
+      "id_rincian": "R051",
+      "kategori": "Pemberdayaan",
+      "pilar": "TINGKAT PENDAPATAN RIL ATAU PEKERJAAN",
+      "program": "Peternakan",
+      "rincian": "Budidaya Peternakan Babi",
+      "perusahaan": "TJ",
+      "desa": [
+        "Long Beleh Modang"
+      ]
+    },
+    {
+      "id_rincian": "R053",
+      "kategori": "Pemberdayaan",
+      "pilar": "TINGKAT PENDAPATAN RIL ATAU PEKERJAAN",
+      "program": "Peternakan",
+      "rincian": "Pengembangan dan Pendampingan Budidaya Peternakan Sapi",
+      "perusahaan": "TA",
+      "desa": [
+        "Sidomulyo"
+      ]
+    },
+    {
+      "id_rincian": "R054",
+      "kategori": "Pemberdayaan",
+      "pilar": "TINGKAT PENDAPATAN RIL ATAU PEKERJAAN",
+      "program": "Perikanan",
+      "rincian": "Budidaya Ikan Air Tawar",
+      "perusahaan": "FSP",
+      "desa": [
+        "Tanjung Pagar"
+      ]
+    },
+    {
+      "id_rincian": "R056",
+      "kategori": "Pemberdayaan",
+      "pilar": "KEMANDIRIAN EKONOMI",
+      "program": "Pengutamaan Penggunaan Tenaga Kerja Masyarakat Sekitar Tambang Sesuai Dengan Kompetensi",
+      "rincian": "Program OJT (Magang)",
+      "perusahaan": "FSP",
+      "desa": [
+        "Abit",
+        "Sebelang",
+        "Tanjung Pagar",
+        "Umaq Dian",
+        "Ritan Baru",
+        "Long Lalang"
+      ]
+    },
+    {
+      "id_rincian": "R056",
+      "kategori": "Pemberdayaan",
+      "pilar": "KEMANDIRIAN EKONOMI",
+      "program": "Pengutamaan Penggunaan Tenaga Kerja Masyarakat Sekitar Tambang Sesuai Dengan Kompetensi",
+      "rincian": "Program OJT (Magang)",
+      "perusahaan": "TA",
+      "desa": [
+        "Buluq Sen",
+        "Ritan Baru"
+      ]
+    },
+    {
+      "id_rincian": "R056",
+      "kategori": "Pemberdayaan",
+      "pilar": "KEMANDIRIAN EKONOMI",
+      "program": "Pengutamaan Penggunaan Tenaga Kerja Masyarakat Sekitar Tambang Sesuai Dengan Kompetensi",
+      "rincian": "Program OJT (Magang)",
+      "perusahaan": "TJ",
+      "desa": [
+        "Long Beleh Modang",
+        "Gunung Sari"
+      ]
+    },
+    {
+      "id_rincian": "R057",
+      "kategori": "Pemberdayaan",
+      "pilar": "KEMANDIRIAN EKONOMI",
+      "program": "Pengutamaan Penggunaan Tenaga Kerja Masyarakat Sekitar Tambang Sesuai Dengan Kompetensi",
+      "rincian": "Festival Danau Siran",
+      "perusahaan": "BT",
+      "desa": [
+        "Muara Siran"
+      ]
+    },
+    {
+      "id_rincian": "R058",
+      "kategori": "Pemberdayaan",
+      "pilar": "KEMANDIRIAN EKONOMI",
+      "program": "Peningkatan Kapasitas dan Akses Masyarakat Setempat Dalam Usaha Kecil dan Menengah",
+      "rincian": "Bantuan Pemberian Peralatan dan Perlengkapan Usaha Bagi Pedagang Kecil",
+      "perusahaan": "FSP",
+      "desa": [
+        "Long Lalang"
+      ]
+    },
+    {
+      "id_rincian": "R058",
+      "kategori": "Pemberdayaan",
+      "pilar": "KEMANDIRIAN EKONOMI",
+      "program": "Peningkatan Kapasitas dan Akses Masyarakat Setempat Dalam Usaha Kecil dan Menengah",
+      "rincian": "Bantuan Pemberian Peralatan dan Perlengkapan Usaha Bagi Pedagang Kecil",
+      "perusahaan": "TA",
+      "desa": [
+        "Muara Ritan",
+        "Buluq Sen"
+      ]
+    },
+    {
+      "id_rincian": "R058",
+      "kategori": "Pemberdayaan",
+      "pilar": "KEMANDIRIAN EKONOMI",
+      "program": "Peningkatan Kapasitas dan Akses Masyarakat Setempat Dalam Usaha Kecil dan Menengah",
+      "rincian": "Bantuan Pemberian Peralatan dan Perlengkapan Usaha Bagi Pedagang Kecil",
+      "perusahaan": "TJ",
+      "desa": [
+        "Long Beleh Modang"
+      ]
+    },
+    {
+      "id_rincian": "R060",
+      "kategori": "Pemberdayaan",
+      "pilar": "KEMANDIRIAN EKONOMI",
+      "program": "Pemberian Kesempatan Kepada Masyarakat Sekitar Tambang Untuk Ikut Berpartisipasi Dalam Pengembangan Usaha Kecil dan Menengah Sesuai Dengan Profesinya",
+      "rincian": "Bantuan Fasilitas Sarana dan Prasarana Pendukung Untuk Pengembangan Wisata Gunung Pek (Tahap 1 dari 2 Tahap)",
+      "perusahaan": "TA",
+      "desa": [
+        "Ritan Baru"
+      ]
+    },
+    {
+      "id_rincian": "R062",
+      "kategori": "Sosial Budaya",
+      "pilar": "SOSIAL DAN BUDAYA",
+      "program": "Bantuan pembangunan sarana dan/atau prasarana ibadah dan hubungan di bidang keagamaan",
+      "rincian": "Pengadaan Sarana dan Prasarana Ibadah",
+      "perusahaan": "FSP",
+      "desa": [
+        "Tanjung Pagar",
+        "Umaq Dian"
+      ]
+    },
+    {
+      "id_rincian": "R063",
+      "kategori": "Sosial Budaya",
+      "pilar": "SOSIAL DAN BUDAYA",
+      "program": "Bantuan pembangunan sarana dan/atau prasarana ibadah dan hubungan di bidang keagamaan",
+      "rincian": "Pembangunan Sarana dan Prasarana Ibadah",
+      "perusahaan": "TA",
+      "desa": [
+        "Long Lalang"
+      ]
+    },
+    {
+      "id_rincian": "R063",
+      "kategori": "Sosial Budaya",
+      "pilar": "SOSIAL DAN BUDAYA",
+      "program": "Bantuan pembangunan sarana dan/atau prasarana ibadah dan hubungan di bidang keagamaan",
+      "rincian": "Pembangunan Sarana dan Prasarana Ibadah",
+      "perusahaan": "TJ",
+      "desa": [
+        "Long Beleh Modang"
+      ]
+    },
+    {
+      "id_rincian": "R067",
+      "kategori": "Sosial Budaya",
+      "pilar": "SOSIAL DAN BUDAYA",
+      "program": "Partisipasi Dalam Pelestarian Budaya Dan Kearifan Lokal Setempat",
+      "rincian": "Pembangunan Gedung Budaya",
+      "perusahaan": "TA",
+      "desa": [
+        "Gunung Sari",
+        "Tukung Ritan"
+      ]
+    },
+    {
+      "id_rincian": "R068",
+      "kategori": "Sosial Budaya",
+      "pilar": "SOSIAL DAN BUDAYA",
+      "program": "Partisipasi Dalam Pelestarian Budaya Dan Kearifan Lokal Setempat",
+      "rincian": "Kontribusi acara adat",
+      "perusahaan": "FSP",
+      "desa": [
+        "Tukung Ritan",
+        "Muara Ritan"
+      ]
+    },
+    {
+      "id_rincian": "R068",
+      "kategori": "Sosial Budaya",
+      "pilar": "SOSIAL DAN BUDAYA",
+      "program": "Partisipasi Dalam Pelestarian Budaya Dan Kearifan Lokal Setempat",
+      "rincian": "Kontribusi acara adat",
+      "perusahaan": "BT",
+      "desa": [
+        "Umaq Dian",
+        "Long Beleh Modang"
+      ]
+    },
+    {
+      "id_rincian": "R068",
+      "kategori": "Sosial Budaya",
+      "pilar": "SOSIAL DAN BUDAYA",
+      "program": "Partisipasi Dalam Pelestarian Budaya Dan Kearifan Lokal Setempat",
+      "rincian": "Kontribusi acara adat",
+      "perusahaan": "TA",
+      "desa": [
+        "Buluq Sen",
+        "Ritan Baru"
+      ]
+    },
+    {
+      "id_rincian": "R068",
+      "kategori": "Sosial Budaya",
+      "pilar": "SOSIAL DAN BUDAYA",
+      "program": "Partisipasi Dalam Pelestarian Budaya Dan Kearifan Lokal Setempat",
+      "rincian": "Kontribusi acara adat",
+      "perusahaan": "TJ",
+      "desa": [
+        "Gunung Sari"
+      ]
+    },
+    {
+      "id_rincian": "R072",
+      "kategori": "Lingkungan",
+      "pilar": "PEMBERIAN KESEMPATAN KEPADA MASYARAKAT SETEMPAT UNTUK IKUT BERPARTISIPASI DALAM PENGELOLAAN LINGKUNGAN KEHIDUPAN MASYARAKAT SEKITAR TAMBANG",
+      "program": "Lingkungan",
+      "rincian": "Pengadaan plang/poster penyuluhan kebersihan lingkungan",
+      "perusahaan": "BT",
+      "desa": [
+        "Umaq Dian"
+      ]
+    },
+    {
+      "id_rincian": "R073",
+      "kategori": "Lingkungan",
+      "pilar": "PEMBERIAN KESEMPATAN KEPADA MASYARAKAT SETEMPAT UNTUK IKUT BERPARTISIPASI DALAM PENGELOLAAN LINGKUNGAN KEHIDUPAN MASYARAKAT SEKITAR TAMBANG",
+      "program": "Lingkungan",
+      "rincian": "Program pembuatan kompos dari kotoran ternak",
+      "perusahaan": "BT",
+      "desa": [
+        "Buluq Sen"
+      ]
+    },
+    {
+      "id_rincian": "R075",
+      "kategori": "Lingkungan",
+      "pilar": "PEMBERIAN KESEMPATAN KEPADA MASYARAKAT SETEMPAT UNTUK IKUT BERPARTISIPASI DALAM PENGELOLAAN LINGKUNGAN KEHIDUPAN MASYARAKAT SEKITAR TAMBANG",
+      "program": "Lingkungan",
+      "rincian": "Program Pengelolaan Sampah Terpadu untuk Terwujudnya Gerakan Desa Bebas Sampah",
+      "perusahaan": "TJ",
+      "desa": [
+        "Gunung Sari",
+        "Long Beleh Modang"
+      ]
+    },
+    {
+      "id_rincian": "R076",
+      "kategori": "Lingkungan",
+      "pilar": "PEMBERIAN KESEMPATAN KEPADA MASYARAKAT SETEMPAT UNTUK IKUT BERPARTISIPASI DALAM PENGELOLAAN LINGKUNGAN KEHIDUPAN MASYARAKAT SEKITAR TAMBANG",
+      "program": "Lingkungan",
+      "rincian": "Sekolah Adiwiyata SMP Negeri 02 Tabang (Tahap II)",
+      "perusahaan": "TA",
+      "desa": [
+        "Tukung Ritan"
+      ]
+    },
+    {
+      "id_rincian": "R078",
+      "kategori": "Lingkungan",
+      "pilar": "PEMBERIAN KESEMPATAN KEPADA MASYARAKAT SETEMPAT UNTUK IKUT BERPARTISIPASI DALAM PENGELOLAAN LINGKUNGAN KEHIDUPAN MASYARAKAT SEKITAR TAMBANG",
+      "program": "Lingkungan",
+      "rincian": "Program Pembuatan Implementasi IPAL komunal bagi Lingkungan Masyarakat dan Program MCK",
+      "perusahaan": "TA",
+      "desa": [
+        "Gunung Sari"
+      ]
+    },
+    {
+      "id_rincian": "R079",
+      "kategori": "Lingkungan",
+      "pilar": "PEMBERIAN KESEMPATAN KEPADA MASYARAKAT SETEMPAT UNTUK IKUT BERPARTISIPASI DALAM PENGELOLAAN LINGKUNGAN KEHIDUPAN MASYARAKAT SEKITAR TAMBANG",
+      "program": "Lingkungan",
+      "rincian": "Program Reboisasi Hutan Milik Desa/Hutan Adat",
+      "perusahaan": "TA",
+      "desa": [
+        "Ritan Baru"
+      ]
+    },
+    {
+      "id_rincian": "R081",
+      "kategori": "Pemberdayaan",
+      "pilar": "PEMBENTUKAN KELEMBAGAAN KOMUNITAS MASYARAKAT DALAM MENUNJANG KEMANDIRIAN PPM",
+      "program": "Kelembagaan",
+      "rincian": "Bimbingan Teknis Peningkatan Kapasitas Aparatur Desa/Kampung/Bumdes",
+      "perusahaan": "TA",
+      "desa": [
+        "Buluq Sen",
+        "Gunung Sari",
+        "Long Beleh Modang",
+        "Ritan Baru"
+      ]
+    },
+    {
+      "id_rincian": "R082",
+      "kategori": "Infrastruktur",
+      "pilar": "INFRASTRUKTUR UNTUK MENUNJANG PEMBANGUNAN",
+      "program": "Infrastruktur",
+      "rincian": "Pembangunan Tribun Sepak Bola Untuk Masyarakat Kampung Abit",
+      "perusahaan": "FSP",
+      "desa": [
+        "Abit"
+      ]
+    },
+    {
+      "id_rincian": "R083",
+      "kategori": "Infrastruktur",
+      "pilar": "INFRASTRUKTUR UNTUK MENUNJANG PEMBANGUNAN",
+      "program": "Infrastruktur",
+      "rincian": "Program Peningkatan Jaringan Komunikasi dan Internet Melalui Pembangunan Tower Telkomsel",
+      "perusahaan": "FSP",
+      "desa": [
+        "Umaq Dian"
+      ]
+    },
+    {
+      "id_rincian": "R083",
+      "kategori": "Infrastruktur",
+      "pilar": "INFRASTRUKTUR UNTUK MENUNJANG PEMBANGUNAN",
+      "program": "Infrastruktur",
+      "rincian": "Program Peningkatan Jaringan Komunikasi dan Internet Melalui Pembangunan Tower Telkomsel",
+      "perusahaan": "TA",
+      "desa": [
+        "Ritan Baru",
+        "Gunung Sari",
+        "Tukung Ritan",
+        "Long Beleh Modang",
+        "Buluq Sen"
+      ]
+    },
+    {
+      "id_rincian": "R084",
+      "kategori": "Infrastruktur",
+      "pilar": "INFRASTRUKTUR UNTUK MENUNJANG PEMBANGUNAN",
+      "program": "Infrastruktur",
+      "rincian": "Rehap/Bedah Rumah Layak Huni Bagi Warga Yang Tidak Mampu",
+      "perusahaan": "FSP",
+      "desa": [
+        "Tanjung Pagar"
+      ]
+    },
+    {
+      "id_rincian": "R085",
+      "kategori": "Infrastruktur",
+      "pilar": "INFRASTRUKTUR UNTUK MENUNJANG PEMBANGUNAN",
+      "program": "Infrastruktur",
+      "rincian": "Perbaikan Jalan",
+      "perusahaan": "FSP",
+      "desa": [
+        "Buluq Sen",
+        "Umaq Dian"
+      ]
+    },
+    {
+      "id_rincian": "R085",
+      "kategori": "Infrastruktur",
+      "pilar": "INFRASTRUKTUR UNTUK MENUNJANG PEMBANGUNAN",
+      "program": "Infrastruktur",
+      "rincian": "Perbaikan Jalan",
+      "perusahaan": "TA",
+      "desa": [
+        "Gunung Sari"
+      ]
+    },
+    {
+      "id_rincian": "R086",
+      "kategori": "Infrastruktur",
+      "pilar": "INFRASTRUKTUR UNTUK MENUNJANG PEMBANGUNAN",
+      "program": "Infrastruktur",
+      "rincian": "Pembangunan Tiang Bendera",
+      "perusahaan": "FSP",
+      "desa": [
+        "Ritan Baru"
+      ]
+    },
+    {
+      "id_rincian": "R087",
+      "kategori": "Infrastruktur",
+      "pilar": "INFRASTRUKTUR UNTUK MENUNJANG PEMBANGUNAN",
+      "program": "Infrastruktur",
+      "rincian": "Program Air Bersih",
+      "perusahaan": "TA",
+      "desa": [
+        "Gunung Sari",
+        "Tukung Ritan",
+        "Ritan Baru"
+      ]
+    },
+    {
+      "id_rincian": "R087",
+      "kategori": "Infrastruktur",
+      "pilar": "INFRASTRUKTUR UNTUK MENUNJANG PEMBANGUNAN",
+      "program": "Infrastruktur",
+      "rincian": "Program Air Bersih",
+      "perusahaan": "TJ",
+      "desa": [
+        "Long Beleh Modang"
+      ]
+    },
+    {
+      "id_rincian": "R088",
+      "kategori": "Infrastruktur",
+      "pilar": "INFRASTRUKTUR UNTUK MENUNJANG PEMBANGUNAN",
+      "program": "Infrastruktur",
+      "rincian": "Program Renovasi Kantor BPD Gunung Sari",
+      "perusahaan": "TA",
+      "desa": [
+        "Gunung Sari"
+      ]
+    },
+    {
+      "id_rincian": "R089",
+      "kategori": "Infrastruktur",
+      "pilar": "INFRASTRUKTUR UNTUK MENUNJANG PEMBANGUNAN",
+      "program": "Infrastruktur",
+      "rincian": "Pengadaan PJU Solar Cell & Home Solar System (street solar cell) sebanyak 300 Set",
+      "perusahaan": "TA",
+      "desa": [
+        "Ritan Baru",
+        "Gunung Sari",
+        "Tukung Ritan",
+        "Umaq Dian",
+        "Long Beleh Modang"
+      ]
+    }
+  ],
+  "rincian_tanpa_desa": [
+    {
+      "id_rincian": "R006",
+      "rincian": "Program Bimbingan Intensif Siswa SMA untuk Masuk PT",
+      "program": "Beasiswa",
+      "perusahaan": "BT",
+      "lokasi_tertulis": [
+        "✓"
+      ]
+    },
+    {
+      "id_rincian": "R008",
+      "rincian": "Pelatihan peningkatan kapasitas guru SD, SMP, dan SMA",
+      "program": "Pendidikan, Pelatihan Keterampilan dan Keahlian Dasar",
+      "perusahaan": "BT",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R018",
+      "rincian": "Transportasi Kapal Angkutan Anak Sekolah",
+      "program": "Bantuan Sarana atau Prasarana Pendidikan",
+      "perusahaan": "BT",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R021",
+      "rincian": "Pelatihan pengembangan skill pelaku usaha",
+      "program": "Pelatihan dan Kemandirian Masyarakat",
+      "perusahaan": "BT",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R022",
+      "rincian": "Program Bimtek Pertanian, Perikanan, Peternakan, dan Kewirausahaan",
+      "program": "Pelatihan dan Kemandirian Masyarakat",
+      "perusahaan": "BT",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R022",
+      "rincian": "Program Bimtek Pertanian, Perikanan, Peternakan, dan Kewirausahaan",
+      "program": "Pelatihan dan Kemandirian Masyarakat",
+      "perusahaan": "TJ",
+      "lokasi_tertulis": [
+        "Kec Tabang dan Kec Kembang Janggut"
+      ]
+    },
+    {
+      "id_rincian": "R023",
+      "rincian": "Pelatihan Pemberdayaan Perempuan Berbasis Keterampilan dan Kompetensi seperti menjahit, salon, bakery",
+      "program": "Pelatihan dan Kemandirian Masyarakat",
+      "perusahaan": "TJ",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R027",
+      "rincian": "Program Bakti Sosial Sunatan Masal",
+      "program": "Kesehatan Masyarakat Sekitar Tambang",
+      "perusahaan": "FSP",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R027",
+      "rincian": "Program Bakti Sosial Sunatan Masal",
+      "program": "Kesehatan Masyarakat Sekitar Tambang",
+      "perusahaan": "BT",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R030",
+      "rincian": "Program Donor Darah Untuk Sesama",
+      "program": "Kesehatan Masyarakat Sekitar Tambang",
+      "perusahaan": "FSP",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R030",
+      "rincian": "Program Donor Darah Untuk Sesama",
+      "program": "Kesehatan Masyarakat Sekitar Tambang",
+      "perusahaan": "BT",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R030",
+      "rincian": "Program Donor Darah Untuk Sesama",
+      "program": "Kesehatan Masyarakat Sekitar Tambang",
+      "perusahaan": "TA",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R032",
+      "rincian": "Program Partisipasi Pembayaran BPJS (PBPU)",
+      "program": "Kesehatan Masyarakat Sekitar Tambang",
+      "perusahaan": "BT",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R032",
+      "rincian": "Program Partisipasi Pembayaran BPJS (PBPU)",
+      "program": "Kesehatan Masyarakat Sekitar Tambang",
+      "perusahaan": "TA",
+      "lokasi_tertulis": [
+        "Ring 3"
+      ]
+    },
+    {
+      "id_rincian": "R032",
+      "rincian": "Program Partisipasi Pembayaran BPJS (PBPU)",
+      "program": "Kesehatan Masyarakat Sekitar Tambang",
+      "perusahaan": "TJ",
+      "lokasi_tertulis": [
+        "Ring 3"
+      ]
+    },
+    {
+      "id_rincian": "R033",
+      "rincian": "Program Pembinaan Olahraga Desa",
+      "program": "Kesehatan Masyarakat Sekitar Tambang",
+      "perusahaan": "FSP",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R033",
+      "rincian": "Program Pembinaan Olahraga Desa",
+      "program": "Kesehatan Masyarakat Sekitar Tambang",
+      "perusahaan": "BT",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R034",
+      "rincian": "Bayan Run 2025 atau Kegiatan Kompetisi untuk Masyarakat lainnya",
+      "program": "Kesehatan Masyarakat Sekitar Tambang",
+      "perusahaan": "TA",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R035",
+      "rincian": "Transportasi dan Akomodasi Petugas Kesehatan dan Kader Posyandu",
+      "program": "Tenaga Kesehatan",
+      "perusahaan": "BT",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R037",
+      "rincian": "Pembangunan Posyandu",
+      "program": "Sarana dan prasarana kesehatan",
+      "perusahaan": "BT",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R037",
+      "rincian": "Pembangunan Posyandu",
+      "program": "Sarana dan prasarana kesehatan",
+      "perusahaan": "TA",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R040",
+      "rincian": "Pengadaan Fasilitas Olahraga",
+      "program": "Sarana dan prasarana kesehatan",
+      "perusahaan": "BT",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R040",
+      "rincian": "Pengadaan Fasilitas Olahraga",
+      "program": "Sarana dan prasarana kesehatan",
+      "perusahaan": "TJ",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R041",
+      "rincian": "Pengembangan Budidaya Tanaman Nanas",
+      "program": "Perkebunan",
+      "perusahaan": "FSP",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R050",
+      "rincian": "Program Eco Petra Loop",
+      "program": "Peternakan",
+      "perusahaan": "TJ",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R052",
+      "rincian": "Pengadaan Bibit Sapi Bali",
+      "program": "Peternakan",
+      "perusahaan": "TA",
+      "lokasi_tertulis": [
+        "Ds. Ring 1",
+        "Ds. Ring 2",
+        "Others"
+      ]
+    },
+    {
+      "id_rincian": "R055",
+      "rincian": "Program Pembinaan Usaha Barbershop, Menjahit, Bengkel Sepeda Motor dan Kewirausahaan lainnya",
+      "program": "Kewirausahaan",
+      "perusahaan": "TA",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R059",
+      "rincian": "Pendampingan dan Pengembangan UMKM",
+      "program": "Peningkatan Kapasitas dan Akses Masyarakat Setempat Dalam Usaha Kecil dan Menengah",
+      "perusahaan": "BT",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R061",
+      "rincian": "Peringatan Hari Besar Agama",
+      "program": "Bantuan pembangunan sarana dan/atau prasarana ibadah dan hubungan di bidang keagamaan",
+      "perusahaan": "FSP",
+      "lokasi_tertulis": [
+        "Desa Binaan"
+      ]
+    },
+    {
+      "id_rincian": "R061",
+      "rincian": "Peringatan Hari Besar Agama",
+      "program": "Bantuan pembangunan sarana dan/atau prasarana ibadah dan hubungan di bidang keagamaan",
+      "perusahaan": "BT",
+      "lokasi_tertulis": [
+        "Desa Binaan",
+        "Kec. Tabang",
+        "Kec. Kembang Janggut dan Kec. Muara Kaman"
+      ]
+    },
+    {
+      "id_rincian": "R061",
+      "rincian": "Peringatan Hari Besar Agama",
+      "program": "Bantuan pembangunan sarana dan/atau prasarana ibadah dan hubungan di bidang keagamaan",
+      "perusahaan": "TA",
+      "lokasi_tertulis": [
+        "Desa Binaan",
+        "Kec. Tabang",
+        "Kec. Kemvang Janggut"
+      ]
+    },
+    {
+      "id_rincian": "R061",
+      "rincian": "Peringatan Hari Besar Agama",
+      "program": "Bantuan pembangunan sarana dan/atau prasarana ibadah dan hubungan di bidang keagamaan",
+      "perusahaan": "TJ",
+      "lokasi_tertulis": [
+        "Desa Binaan",
+        "Kec. Tabang",
+        "Kec. Kemvang Janggut"
+      ]
+    },
+    {
+      "id_rincian": "R064",
+      "rincian": "Bantuan Sosial",
+      "program": "Bantuan Sosial Lainnya",
+      "perusahaan": "FSP",
+      "lokasi_tertulis": [
+        "Desa Binaan"
+      ]
+    },
+    {
+      "id_rincian": "R064",
+      "rincian": "Bantuan Sosial",
+      "program": "Bantuan Sosial Lainnya",
+      "perusahaan": "BT",
+      "lokasi_tertulis": [
+        "Desa Binaan dan Kecamatan"
+      ]
+    },
+    {
+      "id_rincian": "R064",
+      "rincian": "Bantuan Sosial",
+      "program": "Bantuan Sosial Lainnya",
+      "perusahaan": "TA",
+      "lokasi_tertulis": [
+        "Desa Binaan",
+        "Kecamatan",
+        "Kabupaten dan Propinsi"
+      ]
+    },
+    {
+      "id_rincian": "R064",
+      "rincian": "Bantuan Sosial",
+      "program": "Bantuan Sosial Lainnya",
+      "perusahaan": "TJ",
+      "lokasi_tertulis": [
+        "Desa Binaan"
+      ]
+    },
+    {
+      "id_rincian": "R065",
+      "rincian": "Bantuan Operasional Untuk Lembaga Kesejahteraan Sosial Anak (LKSA) Bayan Berbagi Asa",
+      "program": "Bantuan Sosial Lainnya",
+      "perusahaan": "TA",
+      "lokasi_tertulis": [
+        "Kec. Tabang",
+        "Kec Loa Janan"
+      ]
+    },
+    {
+      "id_rincian": "R066",
+      "rincian": "Solar Untuk Genset Desa",
+      "program": "Bantuan Sosial Lainnya",
+      "perusahaan": "BT",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R069",
+      "rincian": "Festival Tari dan Musik Tingkat Sekolah Sekitar Tambang",
+      "program": "Partisipasi Dalam Pelestarian Budaya Dan Kearifan Lokal Setempat",
+      "perusahaan": "TA",
+      "lokasi_tertulis": [
+        "Ring 3"
+      ]
+    },
+    {
+      "id_rincian": "R070",
+      "rincian": "Lanjutan Pengembangan dan Pembinaan Seni Sanggar Tari di Desa Sekitar Wilayah Tambang",
+      "program": "Partisipasi Dalam Pelestarian Budaya Dan Kearifan Lokal Setempat",
+      "perusahaan": "TA",
+      "lokasi_tertulis": [
+        "Ring 3"
+      ]
+    },
+    {
+      "id_rincian": "R071",
+      "rincian": "Program Pembuatan Taman Kecamatan ( Multiyears 2024 - 2025)",
+      "program": "Lingkungan",
+      "perusahaan": "FSP",
+      "lokasi_tertulis": [
+        "Ring 3"
+      ]
+    },
+    {
+      "id_rincian": "R074",
+      "rincian": "Program Edukasi Cinta Satwa Bagi Sekolah yang berada di Sekitar Lingkar Tambang",
+      "program": "Lingkungan",
+      "perusahaan": "TA",
+      "lokasi_tertulis": [
+        "Ring 3"
+      ]
+    },
+    {
+      "id_rincian": "R077",
+      "rincian": "Lanjutan pengembangan ruang terbuka hijau RTH Seputar Underpass Muara Ritan Tahap III",
+      "program": "Lingkungan",
+      "perusahaan": "TA",
+      "lokasi_tertulis": [
+        "Ring 2"
+      ]
+    },
+    {
+      "id_rincian": "R080",
+      "rincian": "Kegiatan Monitoring dan Evaluasi (Monev) Program PPM",
+      "program": "Kelembagaan",
+      "perusahaan": "FSP",
+      "lokasi_tertulis": [
+        "Desa Binaan"
+      ]
+    },
+    {
+      "id_rincian": "R080",
+      "rincian": "Kegiatan Monitoring dan Evaluasi (Monev) Program PPM",
+      "program": "Kelembagaan",
+      "perusahaan": "BT",
+      "lokasi_tertulis": [
+        "Desa Binaan"
+      ]
+    },
+    {
+      "id_rincian": "R080",
+      "rincian": "Kegiatan Monitoring dan Evaluasi (Monev) Program PPM",
+      "program": "Kelembagaan",
+      "perusahaan": "TA",
+      "lokasi_tertulis": [
+        "Desa Binaan"
+      ]
+    },
+    {
+      "id_rincian": "R080",
+      "rincian": "Kegiatan Monitoring dan Evaluasi (Monev) Program PPM",
+      "program": "Kelembagaan",
+      "perusahaan": "TJ",
+      "lokasi_tertulis": [
+        "Desa Binaan"
+      ]
+    },
+    {
+      "id_rincian": "R090",
+      "rincian": "Kontribusi Pembangunan Rest Area KM 59 Ds. Pragat Ruang Jalan Poros Samarinda - Bontang",
+      "program": "Infrastruktur",
+      "perusahaan": "TJ",
+      "lokasi_tertulis": [
+        "Ring 3"
+      ]
+    }
+  ]
+}

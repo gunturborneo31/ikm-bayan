@@ -2,13 +2,14 @@
 
 namespace Tests\Feature;
 
-use App\Support\PpmCatalog;
+use App\Services\KuesionerService;
+use App\Support\IkmMaster;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * Input responden oleh admin (endpoint JSON yang dipakai halaman offline).
+ * Input kuesioner IKM v2 oleh petugas (endpoint JSON yang dipakai halaman offline).
  * Semua perubahan database di-rollback setelah tiap test.
  */
 class AdminRespondenTest extends TestCase
@@ -20,7 +21,11 @@ class AdminRespondenTest extends TestCase
         parent::setUp();
         $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
         $this->withSession(['user_id' => 1, 'keterangan' => 'admin']);
-        PpmCatalog::flush();
+        IkmMaster::flush();
+
+        if (! IkmMaster::isReady()) {
+            $this->markTestSkipped('Master IKM v2 belum diimpor (php artisan ikm:master).');
+        }
     }
 
     private function desa(string $nama): int
@@ -28,131 +33,98 @@ class AdminRespondenTest extends TestCase
         return (int) DB::table('ppm_desa')->where('nama', $nama)->value('id');
     }
 
+    /** Kuesioner TA - Gunung Sari. */
     private function payload(array $extra = []): array
     {
         $data = [
             'client_uuid' => 'test-' . uniqid(),
-            'responden_uuid' => 'resp-uji-admin',
             'tanggal' => '2026-03-15',
-            'desa_id' => $this->desa('Long Beleh Modang'),
-            'rincian_id' => 'P5.1.2',
-            'perusahaan_jawaban' => 'TA',
-            'jenis_responden' => 'Aparat Desa',
-            'nama' => 'Uji Admin',
-            'nohp' => '0812',
-            'alamat' => 'RT 02',
-            'jenkel' => 'Perempuan',
-            'usia' => 41,
-            'pendidikan' => 'SMP',
-            'pekerjaan' => 'Lainnya',
-            'saran' => 'ok',
+            'perusahaan_kode' => 'TA',
+            'desa_id' => $this->desa('Gunung Sari'),
+            'nama_responden' => 'Uji Admin',
+            'usia' => 52,
+            'jenis_kelamin' => 'Laki Laki',
+            'pekerjaan' => 'Petani',
+            'penerima_manfaat' => 'Tidak',
+            'kategori' => ['Infrastruktur', 'Lingkungan'],
+            'rincian' => ['R085', 'R087'],
+            'c1' => 'Tidak Tahu',
+            'c1_isian' => 'Tidak ada sosialisasi',
         ];
         foreach (range(1, 9) as $i) {
-            $data["u{$i}"] = 3;
+            $data["b{$i}"] = 3;
         }
 
         return array_merge($data, $extra);
     }
 
-    public function test_halaman_memuat_pilihan_desa_program_dan_perusahaan(): void
+    public function test_halaman_memuat_daftar_pertanyaan_dan_master(): void
     {
         $this->get('/admin/input-responden')->assertOk()
-            ->assertSee('Long Beleh Modang')
-            ->assertSee('Rincian program')
-            ->assertSee('Jenis responden')
-            ->assertSee('Pembangunan Sarana dan Prasarana Ibadah', false)
-            ->assertSee('Simpan &amp; nilai program lain', false);
+            ->assertSee('Input Kuesioner IKM PPM')
+            ->assertSee('Gunung Sari')
+            ->assertSee('PT Tiwa Abadi')
+            ->assertSee('Apakah Anda Tahu Kalau Ada Program PPM di Desa ini ?');
     }
 
-    public function test_simpan_mengikuti_alur_survei(): void
+    public function test_simpan_kuesioner_dan_kiriman_ulang_tidak_dobel(): void
     {
-        $res = $this->postJson('/admin/responden', $this->payload())->assertCreated();
+        $payload = $this->payload(['b3' => 1, 'b3_alasan' => 'Manfaat tidak bertahan']);
 
-        $row = DB::table('survey_responses')->where('id', $res->json('data.id'))->first();
-        $this->assertSame('P5', $row->pilar_id);
-        $this->assertSame('P5.1', $row->program_id);
-        $this->assertSame('sosial', $row->jenisPelayanan);
-        $this->assertSame('TA', $row->perusahaan_dinilai);
-        $this->assertSame(PpmCatalog::SUMBER_JAWABAN, $row->sumber_atribusi);
-        $this->assertSame('BT,TA,TJ', $row->perusahaan_opsi);
-        $this->assertSame('Aparat Desa', $row->jenis_responden);
+        $res = $this->postJson('/admin/responden', $payload)->assertCreated();
+        $this->assertSame('TA', $res->json('data.perusahaan_kode'));
+        $this->assertSame('Sangat Tidak Terasa', $res->json('data.b3_jawaban'));
+        $this->assertSame(['Lingkungan', 'Infrastruktur'], $res->json('data.kategori'));
+        $this->assertSame('2026-03-15', $res->json('data.tanggal'));
+
+        $row = DB::table('ppm_kuesioner')->where('client_uuid', $payload['client_uuid'])->first();
         $this->assertSame(2026, (int) $row->tahun);
+        $this->assertSame(1, (int) $row->input_oleh);
+        $this->assertSame('input_admin', $row->sumber_input);
+
+        // Kiriman ulang (koneksi putus) mengembalikan data yang sama
+        $this->postJson('/admin/responden', $payload)->assertOk()->assertJson(['duplicate' => true]);
+        $this->assertSame(1, DB::table('ppm_kuesioner')->where('client_uuid', $payload['client_uuid'])->count());
     }
 
-    public function test_program_grup_dan_tidak_tahu(): void
+    public function test_ubah_dan_hapus(): void
     {
-        // Beasiswa selalu BAYAN walau responden memilih perusahaan
-        $res = $this->postJson('/admin/responden', $this->payload(['desa_id' => $this->desa('Umaq Dian'), 'rincian_id' => 'P1.1.1', 'perusahaan_jawaban' => 'FSP']))->assertCreated();
-        $this->assertSame('BAYAN', $res->json('data.perusahaan_dinilai'));
+        $id = $this->postJson('/admin/responden', $this->payload())->assertCreated()->json('data.id');
 
-        // Tidak tahu + satu pelaksana -> perusahaan itu
-        $res = $this->postJson('/admin/responden', $this->payload(['desa_id' => $this->desa('Long Beleh Modang'), 'rincian_id' => 'P8.1.7', 'perusahaan_jawaban' => PpmCatalog::TIDAK_TAHU]))->assertCreated();
-        $this->assertSame('TJ', $res->json('data.perusahaan_dinilai'));
+        $this->putJson("/admin/responden/{$id}", $this->payload(['perusahaan_kode' => 'BT', 'kategori' => [], 'rincian' => ['R005'], 'pekerjaan' => 'Pedagang']))
+            ->assertOk()->assertJsonPath('data.perusahaan_kode', 'BT')->assertJsonPath('data.rincian', ['R005']);
+        $this->assertSame('Pedagang', DB::table('ppm_kuesioner')->where('id', $id)->value('pekerjaan'));
+        $this->assertSame(1, DB::table('ppm_kuesioner_program')->where('kuesioner_id', $id)->count());
+
+        $this->deleteJson("/admin/responden/{$id}")->assertOk();
+        $this->assertFalse(DB::table('ppm_kuesioner')->where('id', $id)->exists());
+        $this->assertSame(0, DB::table('ppm_kuesioner_jawaban')->where('kuesioner_id', $id)->count());
     }
 
-    public function test_perusahaan_bukan_pelaksana_ditolak(): void
+    public function test_validasi(): void
     {
-        $this->postJson('/admin/responden', $this->payload(['perusahaan_jawaban' => 'FSP']))
-            ->assertStatus(422)->assertJsonValidationErrors('perusahaan_jawaban');
-
-        // Rincian yang tidak berjalan di desa itu juga ditolak
-        $this->postJson('/admin/responden', $this->payload(['desa_id' => $this->desa('Muara Siran'), 'rincian_id' => 'P5.1.2']))
-            ->assertStatus(422)->assertJsonValidationErrors('perusahaan_jawaban');
-
-        // Data lama tanpa desa/program tidak lolos
-        $this->postJson('/admin/responden', $this->payload(['desa_id' => null, 'rincian_id' => null]))
-            ->assertStatus(422)->assertJsonValidationErrors(['desa_id', 'rincian_id']);
+        $this->postJson('/admin/responden', $this->payload(['tanggal' => '2999-01-01']))->assertStatus(422)->assertJsonValidationErrors('tanggal');
+        $this->postJson('/admin/responden', $this->payload(['desa_id' => $this->desa('Abit')]))->assertStatus(422)->assertJsonValidationErrors('desa_id');
+        $this->postJson('/admin/responden', $this->payload(['b8' => 2]))->assertStatus(422)->assertJsonValidationErrors('b8_alasan');
     }
 
-    public function test_responden_sama_menilai_program_lain_dan_ubah(): void
+    public function test_tanggal_hari_ini_mengikuti_zona_waktu_lokasi(): void
     {
-        $a = $this->postJson('/admin/responden', $this->payload())->assertCreated()->json('data');
-        $this->postJson('/admin/responden', $this->payload(['rincian_id' => 'P8.1.7', 'perusahaan_jawaban' => 'TJ']))->assertCreated();
-        $this->assertSame(2, DB::table('survey_responses')->where('responden_uuid', 'resp-uji-admin')->count());
-
-        // Ubah: jawaban jadi Tidak tahu -> 3 pelaksana -> BAYAN
-        $this->putJson('/admin/responden/' . $a['id'], $this->payload(['perusahaan_jawaban' => PpmCatalog::TIDAK_TAHU]))
-            ->assertOk()->assertJsonPath('data.perusahaan_dinilai', 'BAYAN');
-
-        // Kirim ulang client_uuid yang sama tidak membuat data ganda
-        $this->postJson('/admin/responden', $this->payload(['client_uuid' => $a['client_uuid']]))->assertOk()->assertJsonPath('duplicate', true);
+        // Petugas di lapangan (WITA) boleh memakai tanggal lokal hari ini walau server masih tanggal sebelumnya (UTC)
+        $this->postJson('/admin/responden', $this->payload(['tanggal' => KuesionerService::hariIni()]))->assertCreated();
     }
 
-    public function test_daftar_per_halaman_default_10(): void
+    public function test_daftar_hanya_data_sendiri_dan_survei_online(): void
     {
-        $nama = 'Uji Halaman ' . uniqid();
-        foreach (range(1, 12) as $n) {
-            $this->postJson('/admin/responden', $this->payload(['nama' => "{$nama} {$n}"]))->assertCreated();
-        }
+        $this->postJson('/admin/responden', $this->payload(['nama_responden' => 'Punya Saya']))->assertCreated();
+        DB::table('ppm_kuesioner')->insert([
+            'tahun' => 2026, 'tanggal' => '2026-03-01', 'perusahaan_kode' => 'TA', 'desa_id' => $this->desa('Gunung Sari'),
+            'nama_responden' => 'Punya Akun Lain', 'usia' => 30, 'jenis_kelamin' => 'Perempuan', 'pekerjaan' => 'Guru',
+            'penerima_manfaat' => true, 'c1_jawaban' => 'Tahu', 'c1_isian' => '-', 'input_oleh' => 999, 'sumber_input' => 'input_admin',
+        ]);
 
-        $res = $this->getJson('/admin/responden?q=' . urlencode($nama))->assertOk();
-        $this->assertCount(10, $res->json('data'));
-        $res->assertJsonPath('meta.total', 12)->assertJsonPath('meta.per_page', 10)->assertJsonPath('meta.last_page', 2);
-
-        $this->getJson('/admin/responden?page=2&q=' . urlencode($nama))->assertOk()->assertJsonCount(2, 'data');
-        $this->getJson('/admin/responden?per_page=25&q=' . urlencode($nama))->assertOk()->assertJsonCount(12, 'data');
-        // Ukuran halaman di luar pilihan kembali ke 10
-        $this->getJson('/admin/responden?per_page=1000&q=' . urlencode($nama))->assertOk()->assertJsonPath('meta.per_page', 10);
-    }
-
-    public function test_hanya_data_sendiri_dan_tanpa_penginput_yang_terlihat(): void
-    {
-        $nama = 'Uji Lihat ' . uniqid();
-        $milikSendiri = $this->postJson('/admin/responden', $this->payload(['nama' => "{$nama} sendiri"]))->json('data.id');
-        $milikLain = $this->postJson('/admin/responden', $this->payload(['nama' => "{$nama} lain"]))->json('data.id');
-        $tanpaLabel = $this->postJson('/admin/responden', $this->payload(['nama' => "{$nama} tanpa"]))->json('data.id');
-
-        DB::table('survey_responses')->where('id', $milikLain)->update(['input_oleh' => 987654]);
-        DB::table('survey_responses')->where('id', $tanpaLabel)->update(['input_oleh' => null, 'sumber_input' => null]);
-
-        $ids = collect($this->getJson('/admin/responden?q=' . urlencode($nama))->assertOk()->json('data'))->pluck('id')->all();
-        $this->assertContains($milikSendiri, $ids);
-        $this->assertContains($tanpaLabel, $ids);
-        $this->assertNotContains($milikLain, $ids);
-
-        // Data akun lain tidak bisa diubah atau dihapus dari halaman ini
-        $this->putJson('/admin/responden/' . $milikLain, $this->payload())->assertNotFound();
-        $this->deleteJson('/admin/responden/' . $milikLain)->assertOk();
-        $this->assertTrue(DB::table('survey_responses')->where('id', $milikLain)->exists());
+        $names = collect($this->getJson('/admin/responden?per_page=50&q=Punya')->assertOk()->json('data'))->pluck('nama_responden');
+        $this->assertContains('Punya Saya', $names);
+        $this->assertNotContains('Punya Akun Lain', $names);
     }
 }

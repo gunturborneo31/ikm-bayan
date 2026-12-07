@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Master data PPM Bayan dan aturan atribusi perusahaan.
  *
- * Alur survei: desa -> program (dikelompokkan per pilar) -> rincian -> perusahaan.
+ * Alur survei: desa -> program -> rincian -> perusahaan.
  * Hanya rincian aktif yang punya pelaksana di desa terpilih yang ditampilkan.
  */
 class PpmCatalog
@@ -49,13 +49,7 @@ class PpmCatalog
         return array_diff_key(self::perusahaan(), [self::GRUP => true]);
     }
 
-    /** [pilar_id => ['nama', 'kode']] */
-    public static function pilar(): array
-    {
-        return self::load()['pilar'];
-    }
-
-    /** [program_id => ['nama', 'pilar_id']] */
+    /** [program_id => ['nama']], urut sesuai master */
     public static function program(): array
     {
         return self::load()['program'];
@@ -83,31 +77,13 @@ class PpmCatalog
         return [
             'desa' => $data['desa'],
             'perusahaan' => $data['perusahaan'],
-            'pilar' => array_map(fn ($p) => $p['nama'], $data['pilar']),
-            'program' => array_map(fn ($p) => ['nama' => $p['nama'], 'pilar' => $p['pilar_id']], $data['program']),
+            'program' => array_map(fn ($p) => ['nama' => $p['nama']], $data['program']),
             'rincian' => array_map(fn ($r) => [
                 'nama' => $r['nama'],
                 'program' => $r['program_id'],
                 'pelaksana' => $r['pelaksana'],
             ], $data['rincian']),
         ];
-    }
-
-    /**
-     * forSurvey(), tetapi hanya pilar yang boleh dikelola role admin tersebut
-     * (dipakai input responden admin & import Excel).
-     */
-    public static function forRole(?string $role): array
-    {
-        $catalog = self::forSurvey();
-        $allowed = BagianOptions::codesForRole($role);
-        $pilarIds = array_keys(array_filter(self::pilar(), fn ($p) => in_array($p['kode'], $allowed, true)));
-
-        $catalog['pilar'] = array_intersect_key($catalog['pilar'], array_flip($pilarIds));
-        $catalog['program'] = array_filter($catalog['program'], fn ($p) => in_array($p['pilar'], $pilarIds, true));
-        $catalog['rincian'] = array_filter($catalog['rincian'], fn ($r) => isset($catalog['program'][$r['program']]));
-
-        return $catalog;
     }
 
     /**
@@ -171,7 +147,7 @@ class PpmCatalog
             return self::$cache;
         }
 
-        $empty = ['desa' => [], 'perusahaan' => [], 'pilar' => [], 'program' => [], 'rincian' => []];
+        $empty = ['desa' => [], 'perusahaan' => [], 'program' => [], 'rincian' => []];
         if (! Schema::hasTable('ppm_rincian')) {
             return self::$cache = $empty;
         }
@@ -180,18 +156,10 @@ class PpmCatalog
 
         $perusahaan = DB::table('ppm_perusahaan')->orderBy('urutan')->pluck('nama', 'kode')->all();
 
-        $pilar = [];
-        foreach (DB::table('ppm_pilar')->orderBy('urutan')->get() as $row) {
-            $pilar[$row->id] = ['nama' => $row->nama, 'kode' => $row->kode];
-        }
-
         $program = [];
-        foreach (DB::table('ppm_program')->orderBy('pilar_id')->orderBy('urutan')->get() as $row) {
-            $program[$row->id] = ['nama' => $row->nama, 'pilar_id' => $row->pilar_id];
+        foreach (DB::table('ppm_program')->orderBy('urutan')->orderBy('id')->get() as $row) {
+            $program[$row->id] = ['nama' => $row->nama];
         }
-        // Urutkan program mengikuti urutan pilar
-        $pilarOrder = array_flip(array_keys($pilar));
-        uksort($program, fn ($a, $b) => [$pilarOrder[$program[$a]['pilar_id']] ?? 99, $a] <=> [$pilarOrder[$program[$b]['pilar_id']] ?? 99, $b]);
 
         $pelaksana = [];
         $lokasi = DB::table('ppm_rincian_lokasi')->whereNotNull('desa_id')->get(['rincian_id', 'perusahaan_kode', 'desa_id']);
@@ -225,6 +193,6 @@ class PpmCatalog
             ];
         }
 
-        return self::$cache = compact('desa', 'perusahaan', 'pilar', 'program', 'rincian');
+        return self::$cache = compact('desa', 'perusahaan', 'program', 'rincian');
     }
 }

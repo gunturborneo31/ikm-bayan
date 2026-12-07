@@ -22,7 +22,8 @@ class AkunController extends Controller
     public function index()
     {
         $akun = User::query()->orderByRaw("CASE WHEN keterangan IN ('admin','superadmin') THEN 0 ELSE 1 END")->orderBy('name')->get();
-        $jumlahInput = DB::table('survey_responses')->whereNotNull('input_oleh')
+        // Jumlah kuesioner IKM v2 yang diinput tiap akun
+        $jumlahInput = DB::table('ppm_kuesioner')->whereNotNull('input_oleh')
             ->selectRaw('input_oleh, COUNT(*) as n, MAX(created_at) as terakhir')->groupBy('input_oleh')->get()->keyBy('input_oleh');
 
         return view('akun.index', [
@@ -93,7 +94,8 @@ class AkunController extends Controller
         if ($this->adminTerakhir($user)) {
             return back()->with('error', 'Harus ada minimal satu admin aktif.');
         }
-        if (DB::table('survey_responses')->where('input_oleh', $user->id)->exists()) {
+        if (DB::table('survey_responses')->where('input_oleh', $user->id)->exists()
+            || DB::table('ppm_kuesioner')->where('input_oleh', $user->id)->exists()) {
             return back()->with('error', "Akun {$user->name} sudah pernah menginput data, jadi tidak dihapus agar keterangan penginput tetap tercatat. Nonaktifkan saja akun ini.");
         }
 
