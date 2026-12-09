@@ -216,7 +216,7 @@ class IkmKuesioner
                 'penerima_manfaat' => self::a('penerima_manfaat'),
                 'program' => self::a('program_yang_diketahui'),
             ],
-            'kategori' => self::kategori(),
+            'kategori' => IkmMaster::kategori(),
             'unsur' => self::unsur(),
             'konteks' => self::bagian('B')['konteks_layar'] ?? 'Program PPM {perusahaan} di Desa {desa}',
             'judul' => ['A' => self::bagian('A')['judul'], 'B' => self::bagian('B')['judul'], 'C' => self::bagian('C')['judul']],

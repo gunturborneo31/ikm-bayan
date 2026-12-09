@@ -35,7 +35,7 @@
         {
           "id": 2,
           "nama_field": "nama_desa",
-          "label": "Nama Desa",
+          "label": "Nama Desa / Tempat",
           "tipe": "pilihan_tunggal",
           "sumber_opsi": "master.perusahaan[kode].desa",
           "disaring_oleh": "perusahaan_pemberi_bantuan"

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Support\PpmCatalog;
+use App\Support\PpmTempat;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -73,9 +74,9 @@ class PpmMasterData
                 }
                 $id = DB::table('ppm_desa')->where('nama', $nama)->value('id');
                 if ($id) {
-                    DB::table('ppm_desa')->where('id', $id)->update(['urutan' => $i, 'is_active' => true, 'updated_at' => $now]);
+                    DB::table('ppm_desa')->where('id', $id)->update(['jenis' => PpmTempat::jenisDariNama($nama), 'urutan' => $i, 'is_active' => true, 'updated_at' => $now]);
                 } else {
-                    $id = DB::table('ppm_desa')->insertGetId(['nama' => $nama, 'urutan' => $i, 'is_active' => true, 'created_at' => $now, 'updated_at' => $now]);
+                    $id = DB::table('ppm_desa')->insertGetId(['nama' => $nama, 'jenis' => PpmTempat::jenisDariNama($nama), 'urutan' => $i, 'is_active' => true, 'created_at' => $now, 'updated_at' => $now]);
                 }
                 $desaIds[$nama] = (int) $id;
             }
@@ -216,11 +217,18 @@ class PpmMasterData
                 if (isset(self::DESA_ALIAS[$key]) && isset($desaIds[self::DESA_ALIAS[$key]])) {
                     $add($kode, $desaIds[self::DESA_ALIAS[$key]], null);
                 } elseif (in_array($key, self::SEMUA_DESA, true)) {
-                    foreach ($desaIds as $desaId) {
+                    // "desa binaan" = semua desa, bukan kecamatan
+                    foreach ($desaIds as $namaDesa => $desaId) {
+                        if (PpmTempat::jenisDariNama($namaDesa) === PpmTempat::KECAMATAN) {
+                            continue;
+                        }
                         $add($kode, $desaId, $lain);
                     }
+                } elseif (($tempat = PpmTempat::idKecamatan($lain)) !== null) {
+                    // Kecamatan menjadi tempat (seperti desa) agar bisa dipilih di survei
+                    $add($kode, $tempat, null);
                 } else {
-                    // Ring 2/3, kecamatan: tidak terikat desa tertentu
+                    // Ring 2/3: tidak terikat tempat tertentu
                     $add($kode, null, $lain);
                 }
             }

@@ -46,8 +46,8 @@ class AdminRespondenTest extends TestCase
             'jenis_kelamin' => 'Laki Laki',
             'pekerjaan' => 'Petani',
             'penerima_manfaat' => 'Tidak',
-            'kategori' => ['Infrastruktur', 'Lingkungan'],
-            'rincian' => ['R085', 'R087'],
+            'kategori' => ['P8.1', 'P6.1'],
+            'rincian' => ['P8.1.1', 'P6.1.4'],
             'c1' => 'Tidak Tahu',
             'c1_isian' => 'Tidak ada sosialisasi',
         ];
@@ -74,7 +74,7 @@ class AdminRespondenTest extends TestCase
         $res = $this->postJson('/admin/responden', $payload)->assertCreated();
         $this->assertSame('TA', $res->json('data.perusahaan_kode'));
         $this->assertSame('Sangat Tidak Terasa', $res->json('data.b3_jawaban'));
-        $this->assertSame(['Lingkungan', 'Infrastruktur'], $res->json('data.kategori'));
+        $this->assertSame(['P6.1', 'P8.1'], $res->json('data.kategori'));
         $this->assertSame('2026-03-15', $res->json('data.tanggal'));
 
         $row = DB::table('ppm_kuesioner')->where('client_uuid', $payload['client_uuid'])->first();
@@ -91,8 +91,8 @@ class AdminRespondenTest extends TestCase
     {
         $id = $this->postJson('/admin/responden', $this->payload())->assertCreated()->json('data.id');
 
-        $this->putJson("/admin/responden/{$id}", $this->payload(['perusahaan_kode' => 'BT', 'kategori' => [], 'rincian' => ['R005'], 'pekerjaan' => 'Pedagang']))
-            ->assertOk()->assertJsonPath('data.perusahaan_kode', 'BT')->assertJsonPath('data.rincian', ['R005']);
+        $this->putJson("/admin/responden/{$id}", $this->payload(['perusahaan_kode' => 'BT', 'kategori' => [], 'rincian' => ['P1.1.5'], 'pekerjaan' => 'Pedagang']))
+            ->assertOk()->assertJsonPath('data.perusahaan_kode', 'BT')->assertJsonPath('data.rincian', ['P1.1.5']);
         $this->assertSame('Pedagang', DB::table('ppm_kuesioner')->where('id', $id)->value('pekerjaan'));
         $this->assertSame(1, DB::table('ppm_kuesioner_program')->where('kuesioner_id', $id)->count());
 

@@ -31,7 +31,7 @@
             <div class="{{ $row }}"><span class="font-bold">A7 {{ $a['penerima_manfaat']['label'] }}</span><span>{{ $k['penerima_manfaat'] }}</span></div>
             <div class="{{ $row }}"><span class="font-bold">A8 Program diketahui</span>
                 <span>
-                    @forelse (collect($k['program'])->groupBy('kategori') as $kategori => $items)
+                    @forelse (collect($k['program'])->groupBy('kategori_nama') as $kategori => $items)
                         <div><b>{{ $kategori }}</b>:
                             {{ $items->pluck('rincian')->filter()->implode('; ') ?: '(kategori saja, tanpa rincian)' }}</div>
                     @empty

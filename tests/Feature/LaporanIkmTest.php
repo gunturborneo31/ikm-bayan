@@ -74,10 +74,10 @@ class LaporanIkmTest extends TestCase
     public function test_nrr_ikm_dan_rekap(): void
     {
         // FSP - Abit: semua 4 dan semua 2  -> NRR tiap unsur 3 -> IKM 75 (C)
-        $this->buat('FSP', 'Abit', array_fill(0, 9, 4), ['jenis_kelamin' => 'Perempuan', 'usia' => 25, 'rincian' => ['R003']]);
+        $this->buat('FSP', 'Abit', array_fill(0, 9, 4), ['jenis_kelamin' => 'Perempuan', 'usia' => 25, 'rincian' => ['P1.1.1']]);
         $this->buat('FSP', 'Abit', array_fill(0, 9, 2), ['penerima_manfaat' => 'Tidak', 'c1' => 'Tidak Tahu', 'c1_isian' => 'Belum pernah dengar']);
         // TA - Gunung Sari: semua 4 -> IKM 100 (A)
-        $this->buat('TA', 'Gunung Sari', array_fill(0, 9, 4), ['kategori' => ['Lingkungan']]);
+        $this->buat('TA', 'Gunung Sari', array_fill(0, 9, 4), ['kategori' => ['P6.1']]);
 
         $fsp = $this->laporan(['perusahaan' => 'FSP', 'desa' => DB::table('ppm_desa')->where('nama', 'Abit')->value('id')]);
         $this->assertSame(2, $fsp['jumlah']);
@@ -87,8 +87,9 @@ class LaporanIkmTest extends TestCase
         $this->assertSame(['Laki Laki' => 1, 'Perempuan' => 1], $fsp['profil']['jenis_kelamin']);
         $this->assertSame(1, $fsp['profil']['kelompok_usia']['Kurang dari 30']);
         $this->assertSame(['Ya' => 1, 'Tidak' => 1], $fsp['profil']['penerima_manfaat']);
-        $this->assertSame(1, $fsp['program']['kategori']['Pendidikan']);
-        $this->assertSame('R003', $fsp['program']['rincian'][0]['id']);
+        $this->assertSame(1, $fsp['program']['kategori']['Beasiswa']);
+        $this->assertSame('P1.1.1', $fsp['program']['rincian'][0]['id']);
+        $this->assertSame('Beasiswa', $fsp['program']['rincian'][0]['kategori']);
         $this->assertCount(1, $fsp['ikm']['unsur'][4]['alasan']);
         $this->assertSame(50.0, $fsp['c1']['opsi']['Tahu']['persen']);
         $this->assertSame('Belum pernah dengar', $fsp['c1']['opsi']['Tidak Tahu']['jawaban'][0]['isian']);

@@ -8,15 +8,12 @@ use App\Support\SurveyFilter;
 // Data kuesioner IKM v2 (ppm_kuesioner); perhitungan sama dengan menu Laporan IKM.
 // Filter: ?Tahun=YYYY&perusahaan=KODE (dipakai juga oleh filter di bar atas).
 $laporanIkm = app(\App\Services\IkmLaporan::class);
-$tahunList = $laporanIkm->tahunList(); // terbaru dulu
-$tahunDiminta = (int) request('Tahun');
-$tahunAktif = in_array($tahunDiminta, $tahunList, true) ? $tahunDiminta
-    : (\Illuminate\Support\Facades\DB::table('ppm_kuesioner')->where('tahun', (int) date('Y'))->exists() ? (int) date('Y') : ($tahunList[0] ?? (int) date('Y')));
+$pf = $laporanIkm->publikFilter(request());
+$tahunList = $pf['tahun_list']; // terbaru dulu
+$tahunAktif = $pf['tahun'];
 $yearOptions = array_reverse($tahunList); // grafik tren: tahun lama -> baru
-$perusahaanIkm = \App\Support\IkmMaster::perusahaan();
-$kodePerusahaan = strtoupper(trim((string) request('perusahaan')));
-$kodePerusahaan = array_key_exists($kodePerusahaan, $perusahaanIkm) ? $kodePerusahaan : null;
-$filterIkm = fn ($tahun) => ['perusahaan' => $kodePerusahaan, 'desa' => null, 'tahun' => $tahun, 'dari' => null, 'sampai' => null];
+$kodePerusahaan = $pf['perusahaan'];
+$filterIkm = $pf['filter'];
 
 // Tren IKM per tahun
 $nilaiSkmTahun = array_map(fn ($y) => (float) ($laporanIkm->ikm($filterIkm($y))['nilai'] ?? 0), $yearOptions);
@@ -29,7 +26,7 @@ $nrrPerUnsur = array_map(fn ($u) => (float) ($u['nrr'] ?? 0), array_values($ikmA
 $nilaiSKM = (float) ($ikmAktif['nilai'] ?? 0);
 // Satu kuesioner = satu responden x satu desa x satu perusahaan
 $jmlResponden = (int) $laporanIkm->query($filterIkm($tahunAktif))->count();
-$perusahaanOptionsIkm = collect($perusahaanIkm)->map(fn ($nama, $kode) => "{$kode} · {$nama}")->all();
+$perusahaanOptionsIkm = $pf['perusahaan_opsi'];
 
 $getMutuBySkm = static function (float $value): string {
     if ($value <= 24.99) {

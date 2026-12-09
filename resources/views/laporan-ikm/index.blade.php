@@ -41,9 +41,9 @@
                     @endforeach
                 </select>
             </label>
-            <label class="text-xs font-bold text-gray-700">1b. Desa
+            <label class="text-xs font-bold text-gray-700">1b. Desa / tempat
                 <select name="desa" id="fDesa" class="mt-1 w-full rounded-lg border-orange-200 text-sm">
-                    <option value="">Semua desa</option>
+                    <option value="">Semua desa / tempat</option>
                     @foreach ($desaOpsi as $id => $nama)
                         <option value="{{ $id }}" @selected($f['desa'] === $id)>{{ $nama }}</option>
                     @endforeach
@@ -124,10 +124,13 @@
             <table class="w-full text-sm self-start">
                 <thead><tr><th class="{{ $th }}">Kategori</th><th class="{{ $th }} text-right">n</th><th class="{{ $th }} text-right">%</th></tr></thead>
                 <tbody>
-                    @foreach ($r['program']['kategori'] as $k => $n)
+                    @forelse ($r['program']['kategori_dipilih'] as $k => $n)
                         <tr><td class="{{ $td }}">{{ $k }}</td><td class="{{ $td }} text-right">{{ $n }}</td><td class="{{ $td }} text-right">{{ $pct($n, $r['jumlah']) }}</td></tr>
-                    @endforeach
+                    @empty
+                        <tr><td colspan="3" class="{{ $td }} text-gray-400">Belum ada kategori yang dipilih.</td></tr>
+                    @endforelse
                 </tbody>
+                <caption class="caption-bottom pt-1 text-left text-xs text-gray-500">{{ $r['program']['kategori_catatan'] }}</caption>
             </table>
             <div class="md:col-span-2 max-h-[420px] overflow-auto">
                 <table class="w-full text-sm">
@@ -227,7 +230,7 @@
     {{-- Rekap --}}
     <div class="{{ $card }}">
         <h3 class="font-extrabold text-gray-900">Rekap IKM</h3>
-        <p class="text-xs text-gray-600 mb-3">Per desa per perusahaan, per perusahaan, per desa, dan Bayan Group (mengikuti filter di atas). Kolom B1–B9 = NRR per unsur.</p>
+        <p class="text-xs text-gray-600 mb-3">Per desa/tempat per perusahaan, per perusahaan, per desa/tempat, dan Bayan Group (mengikuti filter di atas). Kolom B1–B9 = NRR per unsur.</p>
         @php $g = $r['rekap']['grup']; @endphp
         <div class="mb-4 flex flex-wrap items-center gap-3 rounded-lg bg-orange-50 px-3 py-2 text-sm">
             <b class="text-orange-800">Bayan Group</b> <span>{{ $g['n'] }} kuesioner</span>
@@ -235,12 +238,12 @@
             <span class="rounded px-2 py-0.5 text-xs font-black {{ $mutuCls($g['mutu']) }}">{{ $g['mutu'] ? $g['mutu']['mutu'] . ' · ' . $g['mutu']['kinerja'] : '-' }}</span>
         </div>
         @foreach ([
-            'Per desa per perusahaan' => [$r['rekap']['per_desa_perusahaan'], 'Perusahaan · Desa', fn ($x) => $x['perusahaan_kode'] . ' · ' . $x['desa'], fn ($x) => null],
+            'Per desa/tempat per perusahaan' => [$r['rekap']['per_desa_perusahaan'], 'Perusahaan · Desa/tempat', fn ($x) => $x['perusahaan_kode'] . ' · ' . $x['desa'], fn ($x) => null],
             'Per perusahaan' => [$r['rekap']['per_perusahaan'], 'Perusahaan', fn ($x) => $x['perusahaan_kode'] . ' · ' . $x['perusahaan'], fn ($x) => null],
-            'Per desa' => [$r['rekap']['per_desa'], 'Desa', fn ($x) => $x['desa'], fn ($x) => $x['perusahaan']],
+            'Per desa/tempat' => [$r['rekap']['per_desa'], 'Desa/tempat', fn ($x) => $x['desa'], fn ($x) => $x['perusahaan']],
         ] as $judul => [$rows, $kolom, $label, $sub])
             <h4 class="mt-3 mb-1 text-sm font-extrabold text-orange-800">{{ $judul }}</h4>
-            <div class="overflow-auto {{ $judul === 'Per desa per perusahaan' ? 'max-h-[460px]' : '' }}">
+            <div class="overflow-auto {{ $judul === 'Per desa/tempat per perusahaan' ? 'max-h-[460px]' : '' }}">
                 <table class="w-full text-sm">
                     <thead class="sticky top-0"><tr>
                         <th class="{{ $th }}">{{ $kolom }}</th>
@@ -277,7 +280,7 @@
             const p = perusahaan.find((x) => x.kode === pSel.value);
             const list = p ? p.desa : Object.entries(semua).map(([id, nama]) => ({ id, nama }));
             const cur = dSel.value;
-            dSel.innerHTML = '<option value="">Semua desa</option>' + list.map((d) => `<option value="${d.id}">${d.nama}</option>`).join('');
+            dSel.innerHTML = '<option value="">Semua desa / tempat</option>' + list.map((d) => `<option value="${d.id}">${d.nama}</option>`).join('');
             if (list.some((d) => String(d.id) === cur)) dSel.value = cur;
         });
     })();

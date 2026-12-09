@@ -43,8 +43,8 @@ class PpmSurveyTest extends TestCase
             'jenis_kelamin' => 'Perempuan',
             'pekerjaan' => 'Guru',
             'penerima_manfaat' => 'Ya',
-            'kategori' => ['Pendidikan', 'Kesehatan'],
-            'rincian' => ['R003', 'R025'],
+            'kategori' => ['P1.1', 'P2.1'],
+            'rincian' => ['P1.1.1', 'P2.1.2'],
             'c1' => 'Tahu',
             'c1_isian' => 'Program pengobatan',
         ];
@@ -77,7 +77,7 @@ class PpmSurveyTest extends TestCase
         $this->assertSame('survei', $k->sumber_input);
 
         $program = DB::table('ppm_kuesioner_program')->where('kuesioner_id', $k->id)->orderBy('rincian_id')->pluck('rincian_id')->all();
-        $this->assertSame(['R003', 'R025'], $program);
+        $this->assertSame(['P1.1.1', 'P2.1.2'], $program);
 
         $jawaban = DB::table('ppm_kuesioner_jawaban')->where('kuesioner_id', $k->id)->orderBy('unsur')->get();
         $this->assertCount(9, $jawaban);
@@ -98,22 +98,22 @@ class PpmSurveyTest extends TestCase
 
     public function test_rincian_harus_milik_perusahaan_dan_desa(): void
     {
-        // R085 Perbaikan Jalan hanya ada di TA - Gunung Sari, bukan FSP - Abit
-        $this->post('/skm', $this->payload(['rincian' => ['R085']]))->assertSessionHasErrors('rincian');
+        // P8.1.1 (Infrastruktur) hanya ada di TA - Gunung Sari, bukan FSP - Abit
+        $this->post('/skm', $this->payload(['rincian' => ['P8.1.1']]))->assertSessionHasErrors('rincian');
     }
 
     public function test_kategori_tanpa_rincian_di_desa_ditolak(): void
     {
-        // FSP - Abit tidak punya program Lingkungan
-        $this->post('/skm', $this->payload(['kategori' => ['Lingkungan'], 'rincian' => []]))->assertSessionHasErrors('kategori');
+        // FSP - Abit tidak punya program P6.1 Lingkungan
+        $this->post('/skm', $this->payload(['kategori' => ['P6.1'], 'rincian' => []]))->assertSessionHasErrors('kategori');
     }
 
     public function test_kategori_boleh_tanpa_rincian(): void
     {
-        $this->post('/skm', $this->payload(['kategori' => ['Pemberdayaan'], 'rincian' => []]))->assertRedirect('/terimakasih');
+        $this->post('/skm', $this->payload(['kategori' => ['P4.1'], 'rincian' => []]))->assertRedirect('/terimakasih');
         $k = DB::table('ppm_kuesioner')->where('nama_responden', 'Uji Responden')->value('id');
         $row = DB::table('ppm_kuesioner_program')->where('kuesioner_id', $k)->first();
-        $this->assertSame('Pemberdayaan', $row->kategori);
+        $this->assertSame('P4.1', $row->kategori);
         $this->assertNull($row->rincian_id);
     }
 
@@ -139,7 +139,7 @@ class PpmSurveyTest extends TestCase
     public function test_responden_sama_bisa_isi_perusahaan_lain_di_desanya(): void
     {
         $gunungSari = $this->desaId('Gunung Sari');
-        $this->post('/skm', $this->payload(['perusahaan_kode' => 'TA', 'desa_id' => $gunungSari, 'kategori' => [], 'rincian' => ['R085']]))
+        $this->post('/skm', $this->payload(['perusahaan_kode' => 'TA', 'desa_id' => $gunungSari, 'kategori' => [], 'rincian' => ['P8.1.1']]))
             ->assertRedirect('/terimakasih');
 
         $responden = session(PpmSurveyController::SESSION_KEY);

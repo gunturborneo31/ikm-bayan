@@ -142,7 +142,7 @@ class AkunSurveyorTest extends TestCase
         $desa = (int) DB::table('ppm_desa')->where('nama', 'Gunung Sari')->value('id');
         $payload = ['client_uuid' => 'uji-' . uniqid(), 'tanggal' => '2026-03-01', 'perusahaan_kode' => 'TA', 'desa_id' => $desa,
             'nama_responden' => 'Responden Uji Penginput', 'usia' => 41, 'jenis_kelamin' => 'Perempuan', 'pekerjaan' => 'Petani',
-            'penerima_manfaat' => 'Tidak', 'kategori' => ['Infrastruktur'], 'rincian' => ['R085'],
+            'penerima_manfaat' => 'Tidak', 'kategori' => ['P8.1'], 'rincian' => ['P8.1.1'],
             'c1' => 'Tidak Tahu', 'c1_isian' => 'Belum ada sosialisasi'];
         foreach (range(1, 9) as $i) {
             $payload["b{$i}"] = 3;

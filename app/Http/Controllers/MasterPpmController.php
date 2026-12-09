@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\PpmMasterData;
 use App\Support\PpmCatalog;
+use App\Support\PpmTempat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -53,6 +54,7 @@ class MasterPpmController extends Controller
 
         DB::table('ppm_desa')->insert([
             'nama' => trim($data['nama']),
+            'jenis' => PpmTempat::jenisDariNama($data['nama']),
             'urutan' => (int) DB::table('ppm_desa')->max('urutan') + 1,
             'is_active' => true,
             'created_at' => now(),
@@ -72,6 +74,7 @@ class MasterPpmController extends Controller
 
         DB::table('ppm_desa')->where('id', $id)->update([
             'nama' => trim($data['nama']),
+            'jenis' => PpmTempat::jenisDariNama($data['nama']),
             'urutan' => (int) ($data['urutan'] ?? 0),
             'is_active' => $request->boolean('is_active'),
             'updated_at' => now(),
@@ -273,7 +276,10 @@ class MasterPpmController extends Controller
         ], $this->messages(), ['nama' => 'Nama rincian']);
 
         $lokasi = array_intersect_key($data['lokasi'] ?? [], array_flip($kodes));
-        $adaPelaksana = collect($lokasi)->flatten()->isNotEmpty();
+        $adaKecamatan = collect($data['lokasi_lain'] ?? [])->intersectByKeys(array_flip($kodes))
+            ->flatMap(fn ($teks) => explode(';', (string) $teks))
+            ->contains(fn ($lain) => PpmTempat::namaKecamatan($lain) !== null);
+        $adaPelaksana = collect($lokasi)->flatten()->isNotEmpty() || $adaKecamatan;
         $grup = $request->boolean('dinilai_sebagai_grup');
         $penilai = array_values(array_unique($data['penilai'] ?? []));
         if ($grup && ! in_array(PpmCatalog::GRUP, $penilai, true)) {
@@ -282,7 +288,7 @@ class MasterPpmController extends Controller
         $aktif = $request->boolean('is_active');
 
         if ($aktif && ! $adaPelaksana) {
-            return back()->withInput()->withErrors(['is_active' => 'Rincian tidak bisa ditampilkan di survei sebelum ada minimal satu desa pelaksana.']);
+            return back()->withInput()->withErrors(['is_active' => 'Rincian tidak bisa ditampilkan di survei sebelum ada minimal satu desa atau kecamatan pelaksana.']);
         }
         if ($aktif && $penilai === []) {
             return back()->withInput()->withErrors(['penilai' => 'Pilih minimal satu penilai (atau centang "dinilai sebagai BAYAN") sebelum menampilkan di survei.']);
@@ -308,9 +314,12 @@ class MasterPpmController extends Controller
             }
             foreach ($data['lokasi_lain'] ?? [] as $kode => $teks) {
                 foreach (array_filter(array_map('trim', explode(';', (string) $teks))) as $lain) {
-                    $rows[] = ['rincian_id' => $id, 'perusahaan_kode' => $kode, 'desa_id' => null, 'lokasi_lain' => $lain];
+                    // Kecamatan dijadikan tempat (seperti desa) agar bisa dipilih di survei
+                    $tempat = PpmTempat::idKecamatan($lain);
+                    $rows[] = ['rincian_id' => $id, 'perusahaan_kode' => $kode, 'desa_id' => $tempat, 'lokasi_lain' => $tempat ? null : $lain];
                 }
             }
+            $rows = array_values(array_unique($rows, SORT_REGULAR));
             if ($rows) {
                 DB::table('ppm_rincian_lokasi')->insert($rows);
             }

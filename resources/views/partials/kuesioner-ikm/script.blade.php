@@ -141,7 +141,7 @@ window.KuesionerIkm = function (root, cfg) {
             a8.innerHTML = kategori.map((k, i) => `
                 <div class="kq-kat" data-kat="${esc(k)}">
                     <input type="checkbox" id="${uid}-kat-${i}" name="kategori[]" value="${esc(k)}">
-                    <label for="${uid}-kat-${i}" class="kq-kat-label">${esc(k)} <span class="kq-ket">(${data[k].length} program)</span></label>
+                    <label for="${uid}-kat-${i}" class="kq-kat-label">${esc((M.kategori_nama || {})[k] || k)} <span class="kq-ket">(${data[k].length} program)</span></label>
                     <div class="kq-rincian" hidden>
                         ${data[k].map((r, j) => `
                             <label class="kq-cek"><input type="checkbox" name="rincian[]" value="${esc(r.id)}"> <span>${esc(r.nama)}</span></label>`).join('')}

@@ -246,7 +246,7 @@
                         <a href="{{ route('exports.download', ['type' => 'pekerjaan', 'filter' => $_GET['filter'] == null ? 1 : $_GET['filter'], 'Tahun' => $_GET['Tahun'] == null ? 1 : $_GET['Tahun'], 'Bulan' => $_GET['Bulan'] == null ? 1 : $_GET['Bulan']]) }}"
                             class="py-1 text-center items-center  bg-gradient-to-br from-[#EA580C] from-60%  to-[#FDBA74] to-95% rounded-full font-bold text-sm px-3  w-full  text-gray-900"
                             style="font-family:'Roboto'">
-                            <p>DOWNLOAD</p>
+                            <p title="Data lama: sebelum kuesioner v2">DOWNLOAD (DATA LAMA)</p>
                         </a>
                     </div>
                 </div>

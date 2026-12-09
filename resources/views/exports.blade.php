@@ -16,10 +16,15 @@
         <div class="  text-center    lg:text-left  w-full justify-between">
             <h1
                 class=" max-w-md  font-bold tracking-tight mb-2 whitespace-nowrap mb-3 text-gray-900 lg:text-2xl  text-4xl  drop-shadow-[0_1px_1px_rgba(0,0,0,0.3)]">
-                Silahkan memlilih yang akan di export
+                Silahkan memilih yang akan di export
             </h1>
+            <p class="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                <b>Data lama (sebelum kuesioner v2).</b> Laporan di halaman ini dibaca dari survei format lama.
+                Untuk hasil survei IKM v2, gunakan menu <a href="/laporan-ikm" class="font-semibold underline">Laporan IKM</a> (unduh Excel/PDF).
+            </p>
            
             {{-- Tile SETKAB (tetap tampil) --}}
+            @php($role = session('keterangan', 'admin'))
             @if (in_array($role, ['admin', 'superadmin', 'ortal'], true))
                 <div class="lg:flex w-full justify-between gap-4 mb-[30px]">
             <ul class="grid w-full gap-2 grid-cols-1">
@@ -28,7 +33,7 @@
                     class="inline-flex items-center justify-center w-full p-3 text-gray-900 bg-gray-800 h-full border-2 border-white rounded-lg cursor-pointer hover:text-gray-900 hover:bg-gray-600">
                     <div class="block">
                     <div class="w-full text-center text-white font-normal text-4xl lg:text-2xl">
-                        DOWNLOAD LAPORAN
+                        DOWNLOAD LAPORAN (DATA LAMA)
                     </div>
                     </div>
                 </label>

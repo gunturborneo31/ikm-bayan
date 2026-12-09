@@ -1,7 +1,7 @@
 @extends('layouts.index', ['title' => 'Master Data PPM'])
 
 @php
-    $tabs = ['program' => 'Program & Rincian', 'desa' => 'Desa', 'perusahaan' => 'Perusahaan', 'json' => 'Impor / Ekspor JSON'];
+    $tabs = ['program' => 'Program & Rincian', 'desa' => 'Desa / Tempat', 'perusahaan' => 'Perusahaan', 'json' => 'Impor / Ekspor JSON'];
     $input = 'rounded-lg border-orange-200 text-sm px-2 py-1';
     $btn = 'no-theme rounded-lg px-3 py-1.5 text-xs font-bold';
     $btnPrimary = $btn . ' bg-orange-600 text-white hover:bg-orange-700';
@@ -130,17 +130,17 @@
             <form method="POST" action="{{ route('master-ppm.desa.store') }}" class="flex flex-wrap items-end gap-2 rounded-xl bg-orange-50/60 p-3">
                 @csrf
                 <div>
-                    <label class="block text-xs font-bold text-gray-600">Desa baru</label>
-                    <input name="nama" required maxlength="100" placeholder="Nama desa (gunakan ejaan baku)" class="{{ $input }} w-72">
+                    <label class="block text-xs font-bold text-gray-600">Desa / tempat baru</label>
+                    <input name="nama" required maxlength="100" placeholder="Nama desa, atau Kecamatan …" class="{{ $input }} w-72">
                 </div>
-                <button class="{{ $btnPrimary }}">+ Tambah desa</button>
+                <button class="{{ $btnPrimary }}">+ Tambah tempat</button>
             </form>
-            <p class="text-xs text-gray-600">Desa nonaktif tidak muncul di survei, tetapi data penilaian lamanya tetap ada di laporan. Program yang berjalan di tiap desa diatur di tab <b>Program &amp; Rincian → Atur</b>.</p>
+            <p class="text-xs text-gray-600">Tempat bisa berupa desa atau kecamatan (nama diawali "Kecamatan"). Tempat nonaktif tidak muncul di survei, tetapi data penilaian lamanya tetap ada di laporan. Program yang berjalan di tiap desa diatur di tab <b>Program &amp; Rincian → Atur</b>.</p>
 
             <table class="w-full text-sm">
                 <thead>
                     <tr>
-                        <th class="text-left">Nama desa</th>
+                        <th class="text-left">Nama desa / tempat</th>
                         <th class="text-center w-20">Urutan</th>
                         <th class="text-center w-24">Aktif</th>
                         <th class="text-center">Rincian berjalan</th>
@@ -154,7 +154,10 @@
                             <td colspan="3">
                                 <form method="POST" action="{{ route('master-ppm.desa.update', $d->id) }}" class="grid grid-cols-[1fr_80px_96px_auto] items-center gap-2" id="desa-{{ $d->id }}">
                                     @csrf @method('PUT')
-                                    <input name="nama" value="{{ $d->nama }}" required maxlength="100" class="{{ $input }} w-full">
+                                    <div class="flex items-center gap-1">
+                                        <input name="nama" value="{{ $d->nama }}" required maxlength="100" class="{{ $input }} w-full">
+                                        @if (($d->jenis ?? 'desa') === 'kecamatan')<span class="text-[10px] rounded bg-orange-100 px-1 text-orange-700">kecamatan</span>@endif
+                                    </div>
                                     <input name="urutan" type="number" min="0" value="{{ $d->urutan }}" class="{{ $input }} w-full text-center">
                                     <label class="flex items-center justify-center gap-1 text-xs font-bold">
                                         <input type="hidden" name="is_active" value="0">

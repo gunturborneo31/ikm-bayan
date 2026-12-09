@@ -29,7 +29,7 @@
                     @foreach ($perusahaanOpsi as $kode => $nama)<option value="{{ $kode }}" @selected($filter['perusahaan'] === $kode)>{{ $kode }} · {{ $nama }}</option>@endforeach
                 </select>
             </label>
-            <label>Desa
+            <label>Desa / tempat
                 <select name="desa" class="mt-1 w-full rounded-lg border-orange-200 text-sm">
                     <option value="">Semua</option>
                     @foreach ($desaOpsi as $id => $nama)<option value="{{ $id }}" @selected($filter['desa'] === $id)>{{ $nama }}</option>@endforeach
@@ -52,7 +52,7 @@
         <div class="overflow-auto">
             <table class="w-full text-sm">
                 <thead><tr>
-                    <th class="{{ $th }}">Tanggal</th><th class="{{ $th }}">A1 Perusahaan</th><th class="{{ $th }}">A2 Desa</th>
+                    <th class="{{ $th }}">Tanggal</th><th class="{{ $th }}">A1 Perusahaan</th><th class="{{ $th }}">A2 Desa / tempat</th>
                     <th class="{{ $th }}">A3 Responden</th><th class="{{ $th }}">A4–A7</th><th class="{{ $th }} text-right">A8</th>
                     <th class="{{ $th }} text-right">IKM</th><th class="{{ $th }}">C1</th><th class="{{ $th }}">Input</th><th class="{{ $th }}"></th>
                 </tr></thead>

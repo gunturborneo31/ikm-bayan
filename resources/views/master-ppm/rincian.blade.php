@@ -55,13 +55,13 @@
 
         {{-- Lokasi pelaksana --}}
         <div class="rounded-xl border border-orange-200 p-4">
-            <h3 class="font-extrabold text-gray-900">Perusahaan pelaksana per desa</h3>
-            <p class="text-xs text-gray-600 mb-2">Centang perusahaan yang melaksanakan rincian ini di tiap desa. Di survei, rincian hanya muncul di desa yang dicentang, dan pilihan perusahaannya hanya yang dicentang di desa itu (ditambah "Tidak tahu").</p>
+            <h3 class="font-extrabold text-gray-900">Perusahaan pelaksana per tempat (desa / kecamatan)</h3>
+            <p class="text-xs text-gray-600 mb-2">Centang perusahaan yang melaksanakan rincian ini di tiap tempat. Di survei, rincian hanya muncul di tempat yang dicentang, dan pilihan perusahaannya hanya yang dicentang di desa itu (ditambah "Tidak tahu").</p>
             <div class="overflow-x-auto">
                 <table class="text-sm min-w-full">
                     <thead>
                         <tr>
-                            <th class="text-left">Desa</th>
+                            <th class="text-left">Desa / Tempat</th>
                             @foreach ($pelaksana as $c)
                                 <th class="text-center px-3">
                                     {{ $c->kode }}
@@ -73,7 +73,7 @@
                     <tbody>
                         @foreach ($desa as $d)
                             <tr class="{{ $d->is_active ? '' : 'text-gray-400' }}">
-                                <td>{{ $d->nama }} @unless ($d->is_active)<span class="text-[10px]">(nonaktif)</span>@endunless</td>
+                                <td>{{ $d->nama }} @if (($d->jenis ?? 'desa') === 'kecamatan')<span class="text-[10px] rounded bg-orange-100 px-1 text-orange-700">kecamatan</span>@endif @unless ($d->is_active)<span class="text-[10px]">(nonaktif)</span>@endunless</td>
                                 @foreach ($pelaksana as $c)
                                     <td class="text-center">
                                         <input type="checkbox" name="lokasi[{{ $c->kode }}][]" value="{{ $d->id }}" data-col="{{ $c->kode }}"
@@ -86,7 +86,7 @@
                         <tr>
                             <td class="align-top pt-2">
                                 Lokasi lain
-                                <span class="block text-[10px] text-gray-500">Ring 2/3, kecamatan; pisahkan dengan titik koma. Tidak tampil di survei.</span>
+                                <span class="block text-[10px] text-gray-500">Ring 2/3; pisahkan dengan titik koma. Tidak tampil di survei. Nama kecamatan (mis. "Kec. Tabang") otomatis dijadikan tempat.</span>
                             </td>
                             @foreach ($pelaksana as $c)
                                 <td class="align-top pt-2 px-1">

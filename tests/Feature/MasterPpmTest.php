@@ -29,9 +29,9 @@ class MasterPpmTest extends TestCase
         foreach (['program', 'desa', 'perusahaan', 'json'] as $tab) {
             $this->get("/master-ppm?tab={$tab}")->assertOk()->assertSee('Master Data PPM');
         }
-        $this->get('/master-ppm?tab=program')->assertSee('PENDIDIKAN')->assertSee('Beasiswa');
+        $this->get('/master-ppm?tab=program')->assertSee(DB::table('ppm_program')->orderBy('urutan')->value('nama'));
         $this->get('/master-ppm?tab=desa')->assertSee('Long Beleh Modang');
-        $this->get('/master-ppm/rincian/P5.1.2')->assertOk()->assertSee('Perusahaan pelaksana per desa');
+        $this->get('/master-ppm/rincian/P5.1.2')->assertOk()->assertSee('Perusahaan pelaksana per tempat');
         $this->get('/sub-jenis')->assertRedirect('/master-ppm');
     }
 
@@ -83,17 +83,49 @@ class MasterPpmTest extends TestCase
 
         PpmCatalog::flush();
         $this->assertSame(['TA', 'TJ'], PpmCatalog::pelaksana('PG1.1', $desa));
-        $this->assertSame(2, DB::table('ppm_rincian_lokasi')->where('rincian_id', 'PG1.1')->whereNull('desa_id')->count());
+        // "Ring 2" tetap teks, "Kec. Tabang" menjadi tempat kecamatan
+        $this->assertSame(['Ring 2'], DB::table('ppm_rincian_lokasi')->where('rincian_id', 'PG1.1')->whereNull('desa_id')->pluck('lokasi_lain')->all());
+        $kecTabang = DB::table('ppm_desa')->where('nama', 'Kecamatan Tabang')->value('id');
+        $this->assertTrue(DB::table('ppm_rincian_lokasi')->where(['rincian_id' => 'PG1.1', 'perusahaan_kode' => 'TA', 'desa_id' => $kecTabang])->exists());
         $this->assertSame('BAYAN', PpmCatalog::attribute('PG1.1', $desa, PpmCatalog::TIDAK_TAHU)['perusahaan_dinilai']);
 
-        // Survei /skm kini memakai master IKM v2 (ppm_ikm_rincian), bukan rincian master lama
-        $this->get('/skm')->assertOk()->assertDontSee('Rincian Uji');
+        // Survei /skm (A8) memakai Master PPM: tampil di desa binaan perusahaan pelaksananya
+        $this->put('/master-ppm/rincian/PG1.1', ['nama' => 'Rincian Uji', 'is_active' => 1, 'penilai' => ['FSP'], 'lokasi' => ['FSP' => [$desa]]])
+            ->assertSessionHas('success');
+        \App\Support\IkmMaster::flush();
+        $this->get('/skm')->assertOk()->assertSee('Rincian Uji')->assertSee('Program Uji');
 
         // Dinilai sebagai grup -> BAYAN ditambahkan ke penilai
         $this->put('/master-ppm/rincian/PG1.1', [
             'nama' => 'Rincian Uji', 'is_active' => 1, 'dinilai_sebagai_grup' => 1, 'penilai' => ['TA'], 'lokasi' => ['TA' => [$desa]],
         ]);
         $this->assertSame('TA,BAYAN', DB::table('ppm_rincian')->where('id', 'PG1.1')->value('penilai'));
+    }
+
+    public function test_kecamatan_di_lokasi_lain_menjadi_tempat_survei(): void
+    {
+        $this->post('/master-ppm/program', ['nama' => 'Program Kecamatan']);
+        $programId = DB::table('ppm_program')->where('nama', 'Program Kecamatan')->value('id');
+        $this->post('/master-ppm/rincian', ['program_id' => $programId, 'nama' => 'Rincian Kecamatan Uji']);
+        $rid = DB::table('ppm_rincian')->where('nama', 'Rincian Kecamatan Uji')->value('id');
+
+        $this->put("/master-ppm/rincian/{$rid}", [
+            'nama' => 'Rincian Kecamatan Uji', 'is_active' => 1, 'penilai' => ['TA'],
+            'lokasi_lain' => ['TA' => 'Kec Uji Coba; Ring 2'],
+        ])->assertSessionHas('success');
+
+        // Kecamatan jadi tempat (jenis kecamatan), Ring 2 tetap teks
+        $tempat = DB::table('ppm_desa')->where('nama', 'Kecamatan Uji Coba')->first();
+        $this->assertSame('kecamatan', $tempat->jenis);
+        $this->assertTrue(DB::table('ppm_rincian_lokasi')->where(['rincian_id' => $rid, 'perusahaan_kode' => 'TA', 'desa_id' => $tempat->id])->exists());
+        $this->assertSame('Ring 2', DB::table('ppm_rincian_lokasi')->where('rincian_id', $rid)->whereNull('desa_id')->value('lokasi_lain'));
+
+        // Tempat kecamatan muncul di pilihan A2 perusahaan TA, lengkap dengan programnya
+        \App\Support\IkmMaster::flush();
+        $this->assertArrayHasKey($tempat->id, \App\Support\IkmMaster::desaPerusahaan('TA'));
+        $this->assertArrayNotHasKey($tempat->id, \App\Support\IkmMaster::desaPerusahaan('FSP'));
+        $this->assertSame([$rid => 'Rincian Kecamatan Uji'], \App\Support\IkmMaster::pilihanProgram('TA', $tempat->id)[$programId]);
+        $this->get('/skm')->assertOk()->assertSee('Kecamatan Uji Coba');
     }
 
     public function test_rincian_terpakai_tidak_bisa_dihapus(): void

@@ -35,7 +35,7 @@
     <h2>1. Filter</h2>
     <table class="kv">
         <tr><td>Perusahaan</td><td>{{ $f['perusahaan_nama'] }}</td></tr>
-        <tr><td>Desa</td><td>{{ $f['desa_nama'] }}</td></tr>
+        <tr><td>Desa / tempat</td><td>{{ $f['desa_nama'] }}</td></tr>
         <tr><td>Periode</td><td>{{ $f['periode'] }}</td></tr>
         <tr><td>Jumlah kuesioner</td><td>{{ number_format($r['jumlah']) }}</td></tr>
         <tr><td>Nilai IKM</td><td><span class="big">{{ $fmt($r['ikm']['nilai']) }}</span>
@@ -66,10 +66,13 @@
     <h3>Per kategori</h3>
     <table>
         <tr><th>Kategori</th><th class="r">Jumlah</th><th class="r">%</th></tr>
-        @foreach ($r['program']['kategori'] as $k => $n)
+        @forelse ($r['program']['kategori_dipilih'] as $k => $n)
             <tr><td>{{ $k }}</td><td class="r">{{ $n }}</td><td class="r">{{ $pct($n, $r['jumlah']) }}</td></tr>
-        @endforeach
+        @empty
+            <tr><td colspan="3" class="muted">Belum ada kategori yang dipilih.</td></tr>
+        @endforelse
     </table>
+    <div class="muted">{{ $r['program']['kategori_catatan'] }}</div>
     <h3>Per rincian program</h3>
     <table>
         <tr><th>Rincian program</th><th>Kategori</th><th class="r">Jumlah</th><th class="r">%</th></tr>
@@ -133,9 +136,9 @@
     <h2 class="page-break">Rekap IKM</h2>
     <div class="muted">Kolom B1–B9 = NRR per unsur.</div>
     @foreach ([
-        'Per desa per perusahaan' => [$r['rekap']['per_desa_perusahaan'], fn ($x) => $x['perusahaan_kode'] . ' · ' . $x['desa']],
+        'Per desa/tempat per perusahaan' => [$r['rekap']['per_desa_perusahaan'], fn ($x) => $x['perusahaan_kode'] . ' · ' . $x['desa']],
         'Per perusahaan' => [$r['rekap']['per_perusahaan'], fn ($x) => $x['perusahaan_kode'] . ' · ' . $x['perusahaan']],
-        'Per desa' => [$r['rekap']['per_desa'], fn ($x) => $x['desa'] . ' (' . $x['perusahaan'] . ')'],
+        'Per desa/tempat' => [$r['rekap']['per_desa'], fn ($x) => $x['desa'] . ' (' . $x['perusahaan'] . ')'],
         'Bayan Group' => [[$r['rekap']['grup']], fn ($x) => 'Bayan Group'],
     ] as $judul => [$rows, $label])
         <h3>{{ $judul }}</h3>

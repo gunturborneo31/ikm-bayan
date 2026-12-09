@@ -134,7 +134,7 @@ if ($n == 0) {
                         <a href="{{ route('exports.download', ['type' => 'resume', 'Tahun' => \App\Support\SurveyFilter::year()]) }}"
                             class="py-1 text-center items-center  bg-gradient-to-br from-[#EA580C] from-60%  to-[#FDBA74] to-95% rounded-full font-bold text-sm px-3  w-full  text-gray-900"
                             style="font-family:'Roboto'">
-                            <p>DOWNLOAD</p>
+                            <p title="Data lama: sebelum kuesioner v2">DOWNLOAD (DATA LAMA)</p>
                         </a>
                     </div>
                 </div>

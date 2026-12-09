@@ -2,79 +2,42 @@
 
 error_reporting(0);
 
+// Info Responden dari kuesioner IKM v2 (ppm_kuesioner). Filter sama dengan beranda: ?Tahun=YYYY&perusahaan=KODE.
+// Satu kuesioner = satu responden x satu desa x satu perusahaan.
+$laporanIkm = app(\App\Services\IkmLaporan::class);
+$pf = $laporanIkm->publikFilter(request());
+$hasil = $laporanIkm->build(($pf['filter'])($pf['tahun']));
+$jumlah = (int) $hasil['jumlah'];
+$profil = $hasil['profil'];
 
+$baris = fn (array $pasangan) => collect($pasangan)->map(fn ($n, $label) => ['label' => (string) $label, 'total' => (int) $n])->values()->all();
 
-// Filter tahunan (Tahun + Perusahaan). Satu responden dihitung sekali walau menilai beberapa program.
-$baseQuery = \App\Support\SurveyFilter::respondenQuery();
+// Pekerjaan diisi bebas: tampilkan 6 terbanyak, sisanya digabung "Lainnya"
+$pekerjaan = $profil['pekerjaan'];
+if (count($pekerjaan) > 7) {
+    $sisa = array_sum(array_slice($pekerjaan, 6));
+    $pekerjaan = array_slice($pekerjaan, 0, 6, true) + ['Lainnya' => $sisa];
+}
 
-$jenkelAgg = (clone $baseQuery)
-    ->selectRaw("COALESCE(SUM(CASE WHEN jenkel = 'Laki - Laki' THEN 1 ELSE 0 END), 0) as laki_laki")
-    ->selectRaw("COALESCE(SUM(CASE WHEN jenkel = 'Perempuan' THEN 1 ELSE 0 END), 0) as perempuan")
-    ->first();
+// A8: hanya kategori yang dipilih, terbanyak dulu (master bisa berisi puluhan kategori)
+$programDipilih = $hasil['program']['kategori_dipilih'];
 
-$umurAgg = (clone $baseQuery)
-    ->selectRaw('COALESCE(SUM(CASE WHEN usia BETWEEN 0 AND 29 THEN 1 ELSE 0 END), 0) as usia_0_29')
-    ->selectRaw('COALESCE(SUM(CASE WHEN usia BETWEEN 30 AND 40 THEN 1 ELSE 0 END), 0) as usia_30_40')
-    ->selectRaw('COALESCE(SUM(CASE WHEN usia BETWEEN 41 AND 50 THEN 1 ELSE 0 END), 0) as usia_41_50')
-    ->selectRaw('COALESCE(SUM(CASE WHEN usia BETWEEN 51 AND 100 THEN 1 ELSE 0 END), 0) as usia_51_100')
-    ->first();
+$c1 = collect($hasil['c1']['opsi'])->map(fn ($o) => $o['n'])->all();
+$usiaInfo = $profil['usia']['rata'] !== null
+    ? 'Usia rata-rata ' . number_format($profil['usia']['rata'], 1, ',', '.') . ' tahun (termuda ' . $profil['usia']['min'] . ', tertua ' . $profil['usia']['max'] . ').'
+    : null;
 
-$pendidikanAgg = (clone $baseQuery)
-    ->selectRaw("COALESCE(SUM(CASE WHEN pendidikan = 'SD' THEN 1 ELSE 0 END), 0) as sd")
-    ->selectRaw("COALESCE(SUM(CASE WHEN pendidikan = 'SMP' THEN 1 ELSE 0 END), 0) as smp")
-    ->selectRaw("COALESCE(SUM(CASE WHEN pendidikan = 'SMA / SMK' THEN 1 ELSE 0 END), 0) as sma")
-    ->selectRaw("COALESCE(SUM(CASE WHEN pendidikan = 'D-I / D-III' THEN 1 ELSE 0 END), 0) as d3")
-    ->selectRaw("COALESCE(SUM(CASE WHEN pendidikan = 'S1 / Setara' THEN 1 ELSE 0 END), 0) as s1")
-    ->selectRaw("COALESCE(SUM(CASE WHEN pendidikan = 'S2 / S3' THEN 1 ELSE 0 END), 0) as s2")
-    ->first();
-
-$pekerjaanAgg = (clone $baseQuery)
-    ->selectRaw("COALESCE(SUM(CASE WHEN pekerjaan = 'ASN' THEN 1 ELSE 0 END), 0) as asn")
-    ->selectRaw("COALESCE(SUM(CASE WHEN pekerjaan = 'TNI / POLRI' THEN 1 ELSE 0 END), 0) as tni_polri")
-    ->selectRaw("COALESCE(SUM(CASE WHEN pekerjaan = 'Swasta' THEN 1 ELSE 0 END), 0) as swasta")
-    ->selectRaw("COALESCE(SUM(CASE WHEN pekerjaan = 'Pengusaha' THEN 1 ELSE 0 END), 0) as pengusaha")
-    ->selectRaw("COALESCE(SUM(CASE WHEN pekerjaan = 'Pelajar' THEN 1 ELSE 0 END), 0) as pelajar")
-    ->selectRaw("COALESCE(SUM(CASE WHEN pekerjaan = 'Lainnya' THEN 1 ELSE 0 END), 0) as lainnya")
-    ->first();
-
-$jenkelData = [
-    ['label' => 'Laki - Laki', 'total' => (int) ($jenkelAgg->laki_laki ?? 0)],
-    ['label' => 'Perempuan', 'total' => (int) ($jenkelAgg->perempuan ?? 0)],
-];
-
-$umurData = [
-    ['label' => 'Kurang dari 30 Tahun', 'total' => (int) ($umurAgg->usia_0_29 ?? 0)],
-    ['label' => '30 s/d 40 Tahun', 'total' => (int) ($umurAgg->usia_30_40 ?? 0)],
-    ['label' => '41 s/d 50 Tahun', 'total' => (int) ($umurAgg->usia_41_50 ?? 0)],
-    ['label' => 'Lebih dari 50 Tahun', 'total' => (int) ($umurAgg->usia_51_100 ?? 0)],
-];
-
-$pendidikanData = [
-    ['label' => 'SD', 'total' => (int) ($pendidikanAgg->sd ?? 0)],
-    ['label' => 'SMP', 'total' => (int) ($pendidikanAgg->smp ?? 0)],
-    ['label' => 'SMA / SMK', 'total' => (int) ($pendidikanAgg->sma ?? 0)],
-    ['label' => 'D-I / D-III', 'total' => (int) ($pendidikanAgg->d3 ?? 0)],
-    ['label' => 'S1 / Setara', 'total' => (int) ($pendidikanAgg->s1 ?? 0)],
-    ['label' => 'S2 / S3', 'total' => (int) ($pendidikanAgg->s2 ?? 0)],
-];
-
-$pekerjaanData = [
-    ['label' => 'ASN', 'total' => (int) ($pekerjaanAgg->asn ?? 0)],
-    ['label' => 'TNI / POLRI', 'total' => (int) ($pekerjaanAgg->tni_polri ?? 0)],
-    ['label' => 'Swasta', 'total' => (int) ($pekerjaanAgg->swasta ?? 0)],
-    ['label' => 'Pengusaha', 'total' => (int) ($pekerjaanAgg->pengusaha ?? 0)],
-    ['label' => 'Pelajar', 'total' => (int) ($pekerjaanAgg->pelajar ?? 0)],
-    ['label' => 'Lainnya', 'total' => (int) ($pekerjaanAgg->lainnya ?? 0)],
-];
-
-$jenisRespondenData = \App\Support\SurveyFilter::jenisRespondenData($baseQuery);
-
+$warna = ['#EA580C', '#2563EB', '#059669', '#7C3AED', '#F59E0B', '#0891B2', '#DC2626', '#64748B'];
 $sections = [
-    ['key' => 'jenisResponden', 'title' => 'Jenis Responden', 'data' => $jenisRespondenData, 'colors' => ['#EA580C', '#2563EB', '#059669', '#7C3AED']],
-    ['key' => 'jenkel', 'title' => 'Jenis Kelamin', 'data' => $jenkelData, 'colors' => ['#1D4ED8', '#DC2626']],
-    ['key' => 'umur', 'title' => 'Rentang Umur', 'data' => $umurData, 'colors' => ['#2563EB', '#EA580C', '#059669', '#7C3AED']],
-    ['key' => 'pendidikan', 'title' => 'Tingkat Pendidikan', 'data' => $pendidikanData, 'colors' => ['#1D4ED8', '#DC2626', '#059669', '#7C3AED', '#F59E0B', '#0891B2']],
-    ['key' => 'pekerjaan', 'title' => 'Jenis Pekerjaan', 'data' => $pekerjaanData, 'colors' => ['#0EA5E9', '#EF4444', '#22C55E', '#A855F7', '#F97316', '#14B8A6']],
+    ['key' => 'penerimaManfaat', 'title' => 'Penerima Manfaat (A7)', 'data' => $baris($profil['penerima_manfaat']), 'colors' => ['#059669', '#94A3B8'], 'persen' => $jumlah],
+    ['key' => 'jenkel', 'title' => 'Jenis Kelamin (A5)', 'data' => $baris($profil['jenis_kelamin']), 'colors' => ['#1D4ED8', '#DC2626'], 'persen' => $jumlah],
+    ['key' => 'umur', 'title' => 'Kelompok Usia (A4)', 'data' => $baris($profil['kelompok_usia']), 'colors' => $warna, 'persen' => $jumlah, 'note' => $usiaInfo],
+    ['key' => 'pekerjaan', 'title' => 'Pekerjaan (A6)', 'data' => $baris($pekerjaan), 'colors' => $warna, 'persen' => $jumlah],
+    ['key' => 'program', 'title' => 'Program yang Diketahui (A8)', 'data' => $baris($programDipilih), 'colors' => array_fill(0, max(1, count($programDipilih)), '#EA580C'), 'persen' => $jumlah, 'chart' => 'bar',
+        'note' => 'Hanya kategori yang dipilih responden (' . count($programDipilih) . ' dari ' . count($hasil['program']['kategori']) . ' kategori). '
+            . 'Responden boleh memilih lebih dari satu kategori, jadi jumlahnya bisa melebihi total responden. Persentase dihitung dari jumlah responden; '
+            . $hasil['program']['responden_tidak_memilih'] . ' responden tidak memilih program.'],
+    ['key' => 'c1', 'title' => 'Tahu Ada Program PPM di Desa (C1)', 'data' => $baris($c1), 'colors' => ['#059669', '#DC2626'], 'persen' => $jumlah],
 ];
 
 ?>
@@ -84,7 +47,7 @@ $sections = [
 <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>E-SKM PPM Bayan Group - Dashboard Responden</title>
+    <title>E-SKM PPM Bayan Group - Info Responden</title>
     <link rel="dns-prefetch" href="//fonts.bunny.net">
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
@@ -143,6 +106,10 @@ $sections = [
 
 @include('partials.top-nav-filters', [
     'routeBase' => '/dashboard',
+    'selectedYear' => $pf['tahun'],
+    'yearOptions' => $pf['tahun_list'],
+    'perusahaanOptions' => $pf['perusahaan_opsi'],
+    'selectedPerusahaan' => $pf['perusahaan'],
     'brandTitle' => 'E-SKM PPM Bayan Group',
     'showHomeButton' => true,
     'showAdminButton' => false,
@@ -154,6 +121,21 @@ $sections = [
 ])
 
     <main class="flex-1 px-4 lg:px-8 py-4 overflow-auto">
+        <div class="px-2 lg:px-16 mb-3 flex flex-wrap items-end justify-between gap-2">
+            <div>
+                <h1 class="text-lg lg:text-xl font-black text-slate-900">Info Responden</h1>
+                <p class="text-xs lg:text-sm text-slate-500">
+                    Tahun {{ $pf['tahun'] }} · {{ $hasil['filter']['perusahaan_nama'] }} ·
+                    <b class="text-[#EA580C]">{{ number_format($jumlah, 0, ',', '.') }}</b> responden
+                    <span class="hidden sm:inline">(1 kuesioner = 1 responden × 1 desa × 1 perusahaan)</span>
+                </p>
+            </div>
+        </div>
+        @if ($jumlah === 0)
+            <div class="mx-2 lg:mx-16 mb-3 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-800">
+                Belum ada kuesioner untuk filter ini. Coba pilih tahun atau perusahaan lain.
+            </div>
+        @endif
         <div class="px-2 lg:px-16 grid grid-cols-1 xl:grid-cols-2 gap-1">
             @foreach ($sections as $section)
                 @include('partials.dashboard-section-pair', ['section' => $section])
@@ -169,9 +151,33 @@ $sections = [
 
     <script>
 
-        const makePieChart = (elementId, labels, series, colors) => {
+        const makeBarChart = (el, labels, series, colors) => new ApexCharts(el, {
+            series: [{ name: 'Responden', data: series }],
+            chart: { type: 'bar', height: Math.max(218, labels.length * 34 + 50), width: '100%', toolbar: { show: false }, fontFamily: 'Manrope, sans-serif' },
+            plotOptions: { bar: { horizontal: true, distributed: true, borderRadius: 4, barHeight: '70%' } },
+            colors,
+            xaxis: { categories: labels, labels: { formatter: (v) => Number.isInteger(+v) ? v : '' } },
+            dataLabels: { enabled: true, style: { fontWeight: 700 } },
+            legend: { show: false },
+            grid: { borderColor: '#f1f5f9' },
+            tooltip: { y: { formatter: (v) => `${v} responden` } },
+        }).render();
+
+        const makePieChart = (elementId, labels, series, colors, type = 'pie') => {
             const el = document.getElementById(elementId);
             if (!el || typeof ApexCharts === 'undefined') {
+                return;
+            }
+            if (type === 'bar') {
+                if (!series.length) {
+                    el.innerHTML = '<div class="h-full flex items-center justify-center text-sm text-slate-400">Belum ada program yang dipilih</div>';
+                    return;
+                }
+                el.style.height = 'auto';
+                return makeBarChart(el, labels, series, colors);
+            }
+            if (!series.some((v) => v > 0)) {
+                el.innerHTML = '<div class="h-full flex items-center justify-center text-sm text-slate-400">Belum ada data</div>';
                 return;
             }
 
@@ -220,7 +226,8 @@ $sections = [
                 '{{ $section['key'] }}',
                 @json(array_column($section['data'], 'label')),
                 @json(array_column($section['data'], 'total')),
-                @json($section['colors'])
+                @json($section['colors']),
+                @json($section['chart'] ?? 'pie')
             );
         @endforeach
     </script>

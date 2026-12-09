@@ -138,7 +138,7 @@ if ($n == 0) {
                         <a href="/exports?{{ \App\Support\SurveyFilter::queryString(['keterangan' => $_GET['keterangan'] ?? session('keterangan', 'admin')]) }}"
                             class="py-1 text-center items-center  bg-gradient-to-br from-[#EA580C] from-60%  to-[#FDBA74] to-95% rounded-full font-bold text-sm px-3  w-full  text-gray-900"
                             style="font-family:'Roboto'">
-                            <p>DOWNLOAD LAPORAN SKM</p>
+                            <p title="Data lama: sebelum kuesioner v2">DOWNLOAD LAPORAN SKM (DATA LAMA)</p>
                         </a>
                     </div>
                 </div>

@@ -252,7 +252,7 @@ if ($n == 0) {
                         <a href="{{ route('exports.download', ['type' => 'resume', 'jenkel' => $jenkel, 'usia' => $usia, 'pekerjaan' => $pekerjaan, 'pendidikan' => $pendidikan, 'Tahun' => \App\Support\SurveyFilter::year()] + array_filter(['tanggal_awal' => \App\Support\SurveyFilter::rentangTanggal()[0], 'tanggal_akhir' => \App\Support\SurveyFilter::rentangTanggal()[1], 'perusahaan' => \App\Support\SurveyFilter::selectedPerusahaan()])) }}"
                             class="py-1 text-center items-center  bg-gradient-to-br from-[#EA580C] from-60%  to-[#FDBA74] to-95% rounded-full font-bold text-sm px-3  w-full  text-gray-900"
                             style="font-family:'Roboto'">
-                            <p>DOWNLOAD</p>
+                            <p title="Data lama: sebelum kuesioner v2">DOWNLOAD (DATA LAMA)</p>
                         </a>
                     </div>
                 </div>

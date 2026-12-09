@@ -61,7 +61,7 @@ class LaporanIkmExcel
         $this->heading('1. Filter');
         $this->pairs([
             'Perusahaan' => $f['perusahaan_nama'],
-            'Desa' => $f['desa_nama'],
+            'Desa / tempat' => $f['desa_nama'],
             'Periode' => $f['periode'],
             'Jumlah kuesioner' => $r['jumlah'],
             'Dibuat' => $r['dibuat'],
@@ -81,7 +81,10 @@ class LaporanIkmExcel
         $g = $r['program'];
         $this->heading('3. Program yang Diketahui (A8)');
         $this->pairs(['Responden yang mencentang program' => $g['responden_memilih'], 'Tidak mencentang program apa pun' => $g['responden_tidak_memilih']]);
-        $this->countTable('Per kategori', $g['kategori'], $r['jumlah']);
+        $this->countTable('Per kategori', $g['kategori_dipilih'], $r['jumlah']);
+        $this->row--;
+        $this->line([$g['kategori_catatan']]);
+        $this->row++;
         $this->header(['Per rincian program', 'Kategori', 'Jumlah', '%'], [1 => 'A', 2 => 'D', 3 => 'E', 4 => 'F']);
         foreach ($g['rincian'] as $x) {
             $this->line([$x['id'] . ' ' . $x['nama'], $x['kategori'], $x['n'], $this->persen($x['n'], $r['jumlah'])], [1 => 'A', 2 => 'D', 3 => 'E', 4 => 'F']);
@@ -148,8 +151,8 @@ class LaporanIkmExcel
         // Rekap
         $this->heading('Rekap IKM');
         $nrrHead = array_map(fn ($n) => "B{$n}", range(1, 9));
-        $this->sub('Per desa per perusahaan');
-        $this->header(['Perusahaan · Desa', 'Jumlah', ...$nrrHead, 'IKM', 'Mutu']);
+        $this->sub('Per desa/tempat per perusahaan');
+        $this->header(['Perusahaan · Desa/tempat', 'Jumlah', ...$nrrHead, 'IKM', 'Mutu']);
         foreach ($r['rekap']['per_desa_perusahaan'] as $x) {
             $this->rekapLine($x['perusahaan_kode'] . ' · ' . $x['desa'], $x);
         }
@@ -160,8 +163,8 @@ class LaporanIkmExcel
             $this->rekapLine($x['perusahaan'], $x);
         }
         $this->row++;
-        $this->sub('Per desa');
-        $this->header(['Desa (perusahaan)', 'Jumlah', ...$nrrHead, 'IKM', 'Mutu']);
+        $this->sub('Per desa/tempat');
+        $this->header(['Desa/tempat (perusahaan)', 'Jumlah', ...$nrrHead, 'IKM', 'Mutu']);
         foreach ($r['rekap']['per_desa'] as $x) {
             $this->rekapLine($x['desa'] . ' (' . $x['perusahaan'] . ')', $x);
         }
@@ -175,7 +178,7 @@ class LaporanIkmExcel
     {
         $unsur = IkmKuesioner::unsur();
         $c1 = IkmKuesioner::c1();
-        $head = ['ID', 'Tanggal', 'A1 Perusahaan', 'A2 Desa', 'A3 Nama responden', 'A4 Usia', 'A5 Jenis kelamin', 'A6 Pekerjaan',
+        $head = ['ID', 'Tanggal', 'A1 Perusahaan', 'A2 Desa / tempat', 'A3 Nama responden', 'A4 Usia', 'A5 Jenis kelamin', 'A6 Pekerjaan',
             'A7 Penerima manfaat', 'A8 Kategori', 'A8 Rincian program'];
         foreach ($unsur as $no => $u) {
             array_push($head, "B{$no} Jawaban", "B{$no} Nilai", "B{$no} Alasan");
@@ -200,7 +203,7 @@ class LaporanIkmExcel
                 $values = [
                     $k->id, $k->tanggal, $k->perusahaan_kode . ' · ' . IkmMaster::namaPerusahaan($k->perusahaan_kode), IkmMaster::namaDesa((int) $k->desa_id),
                     $k->nama_responden, (int) $k->usia, $k->jenis_kelamin, $k->pekerjaan, $k->penerima_manfaat ? 'Ya' : 'Tidak',
-                    $p->pluck('kategori')->unique()->implode(', '),
+                    $p->pluck('kategori')->unique()->map(fn ($x) => IkmMaster::namaKategori($x))->implode(', '),
                     $p->whereNotNull('rincian_id')->map(fn ($x) => $x->rincian_id . ' ' . ($rincian[$x->rincian_id]['nama'] ?? ''))->implode('; '),
                 ];
                 $total = 0;

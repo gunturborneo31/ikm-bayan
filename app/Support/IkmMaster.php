@@ -6,8 +6,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Master data kuesioner IKM v2 (perusahaan -> desa -> kategori -> rincian),
- * dibaca dari tabel yang diisi IkmMasterSeeder.
+ * Master data kuesioner IKM v2 (perusahaan -> desa -> program -> rincian).
+ * Perusahaan & desa dari ppm_perusahaan_desa; program A8 dari Master PPM
+ * (ppm_program, ppm_rincian, ppm_rincian_lokasi) agar sama dengan menu belakang.
  */
 class IkmMaster
 {
@@ -66,6 +67,18 @@ class IkmMaster
         return self::load()['rincian'];
     }
 
+    /** Id program (kategori A8) yang punya rincian aktif berlokasi, urut sesuai Master PPM. */
+    public static function kategori(): array
+    {
+        return self::load()['kategori'];
+    }
+
+    /** "P1.4" -> nama program; nilai lama ("Pendidikan") dikembalikan apa adanya. */
+    public static function namaKategori(?string $kategori): string
+    {
+        return self::load()['program'][$kategori] ?? ($kategori ?? '-');
+    }
+
     public static function namaPerusahaan(?string $kode): string
     {
         return self::perusahaan()[$kode] ?? (DB::table('ppm_perusahaan')->where('kode', $kode)->value('nama') ?: ($kode ?: '-'));
@@ -99,7 +112,12 @@ class IkmMaster
             }
         }
 
-        return ['perusahaan' => $perusahaan, 'desa' => $data['desa'], 'program' => $program];
+        $kategoriNama = [];
+        foreach ($data['kategori'] as $id) {
+            $kategoriNama[$id] = $data['program'][$id];
+        }
+
+        return ['perusahaan' => $perusahaan, 'desa' => $data['desa'], 'program' => $program, 'kategori' => $data['kategori'], 'kategori_nama' => $kategoriNama];
     }
 
     public static function flush(): void
@@ -112,7 +130,7 @@ class IkmMaster
         if (self::$cache !== null) {
             return self::$cache;
         }
-        $empty = ['perusahaan' => [], 'desa' => [], 'perusahaan_desa' => [], 'pilihan' => [], 'rincian' => []];
+        $empty = ['perusahaan' => [], 'desa' => [], 'perusahaan_desa' => [], 'pilihan' => [], 'rincian' => [], 'program' => [], 'kategori' => []];
         if (! Schema::hasTable('ppm_perusahaan_desa')) {
             return self::$cache = $empty;
         }
@@ -129,24 +147,68 @@ class IkmMaster
             $perusahaanDesa[$row->kode][] = (int) $row->desa_id;
             $desa[(int) $row->desa_id] = $row->desa;
         }
+
+        // Kecamatan (tempat selain desa) ikut jadi pilihan A2 perusahaan yang punya program di sana
+        if (Schema::hasColumn('ppm_desa', 'jenis')) {
+            $kecamatan = DB::table('ppm_rincian_lokasi')
+                ->join('ppm_desa', 'ppm_desa.id', '=', 'ppm_rincian_lokasi.desa_id')
+                ->join('ppm_rincian', 'ppm_rincian.id', '=', 'ppm_rincian_lokasi.rincian_id')
+                ->where('ppm_desa.jenis', PpmTempat::KECAMATAN)->where('ppm_desa.is_active', true)->where('ppm_rincian.is_active', true)
+                ->whereIn('ppm_rincian_lokasi.perusahaan_kode', array_keys($perusahaan))
+                ->orderBy('ppm_desa.urutan')->orderBy('ppm_desa.nama')
+                ->distinct()->get(['ppm_rincian_lokasi.perusahaan_kode', 'ppm_desa.id', 'ppm_desa.nama', 'ppm_desa.urutan']);
+            foreach ($kecamatan as $k) {
+                if (! in_array((int) $k->id, $perusahaanDesa[$k->perusahaan_kode], true)) {
+                    $perusahaanDesa[$k->perusahaan_kode][] = (int) $k->id;
+                }
+                $desa[(int) $k->id] = $k->nama;
+            }
+        }
         asort($desa, SORT_NATURAL | SORT_FLAG_CASE);
 
-        $rincian = [];
-        foreach (DB::table('ppm_ikm_rincian')->orderBy('urutan')->get(['id', 'nama', 'kategori']) as $r) {
-            $rincian[$r->id] = ['nama' => $r->nama, 'kategori' => $r->kategori];
+        // A8 mengikuti Master PPM (menu belakang): Program -> Rincian -> Lokasi.
+        // "kategori" = id program (mis. P1.4), namanya lewat namaKategori().
+        $program = $rincian = $rincianAktif = [];
+        if (Schema::hasTable('ppm_program')) {
+            foreach (DB::table('ppm_program')->orderBy('urutan')->orderBy('id')->get(['id', 'nama']) as $p) {
+                $program[$p->id] = $p->nama;
+            }
+            foreach (DB::table('ppm_rincian')->orderBy('urutan')->orderBy('id')->get(['id', 'program_id', 'nama', 'is_active']) as $r) {
+                $rincian[$r->id] = ['nama' => $r->nama, 'kategori' => $r->program_id];
+                if ($r->is_active && isset($program[$r->program_id])) {
+                    $rincianAktif[$r->id] = true;
+                }
+            }
+        }
+        // Rincian versi lama (R001 dst.) tetap dikenali agar jawaban lama masih bernama
+        if (Schema::hasTable('ppm_ikm_rincian')) {
+            foreach (DB::table('ppm_ikm_rincian')->get(['id', 'nama', 'kategori']) as $r) {
+                $rincian[$r->id] ??= ['nama' => $r->nama, 'kategori' => $r->kategori];
+            }
         }
 
-        // Kategori diurutkan sesuai daftar pertanyaan A8, rincian sesuai urutan master
-        $kategoriUrut = array_flip(IkmKuesioner::kategori());
+        $programUrut = array_flip(array_keys($program));
         $rincianUrut = array_flip(array_keys($rincian));
-        $lokasi = DB::table('ppm_ikm_rincian_lokasi')->get(['rincian_id', 'perusahaan_kode', 'desa_id'])
-            ->sortBy(fn ($l) => sprintf('%03d-%05d', $kategoriUrut[$rincian[$l->rincian_id]['kategori'] ?? ''] ?? 99, $rincianUrut[$l->rincian_id] ?? 99999));
+        // Sama seperti PpmCatalog: hanya lokasi berdesa (Ring 2 / Kec. ... bukan desa),
+        // dan hanya desa binaan perusahaan itu (pilihan A2 tetap dari ppm_perusahaan_desa).
+        $lokasi = DB::table('ppm_rincian_lokasi')->whereNotNull('desa_id')->get(['rincian_id', 'perusahaan_kode', 'desa_id'])
+            ->filter(fn ($l) => isset($rincianAktif[$l->rincian_id]) && in_array((int) $l->desa_id, $perusahaanDesa[$l->perusahaan_kode] ?? [], true))
+            ->sortBy(fn ($l) => sprintf('%04d-%06d', $programUrut[$rincian[$l->rincian_id]['kategori']], $rincianUrut[$l->rincian_id]));
         $pilihan = [];
         foreach ($lokasi as $l) {
-            if (! isset($rincian[$l->rincian_id])) {
-                continue;
-            }
             $pilihan[$l->perusahaan_kode][(int) $l->desa_id][$rincian[$l->rincian_id]['kategori']][$l->rincian_id] = $rincian[$l->rincian_id]['nama'];
+        }
+
+        $kategori = [];
+        foreach (array_keys($program) as $id) {
+            foreach ($pilihan as $perDesa) {
+                foreach ($perDesa as $perProgram) {
+                    if (isset($perProgram[$id])) {
+                        $kategori[] = $id;
+                        continue 3;
+                    }
+                }
+            }
         }
 
         return self::$cache = [
@@ -155,6 +217,8 @@ class IkmMaster
             'perusahaan_desa' => $perusahaanDesa,
             'pilihan' => $pilihan,
             'rincian' => $rincian,
+            'program' => $program,
+            'kategori' => $kategori,
         ];
     }
 }

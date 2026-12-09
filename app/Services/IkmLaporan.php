@@ -69,6 +69,33 @@ class IkmLaporan
         ];
     }
 
+    /**
+     * Filter halaman publik (beranda & Info Responden): ?Tahun=YYYY&perusahaan=KODE.
+     * Tahun default = tahun berjalan bila sudah ada data, selain itu tahun terbaru.
+     *
+     * @return array{tahun_list: int[], tahun: int, perusahaan: ?string, perusahaan_opsi: array<string, string>, filter: callable}
+     */
+    public function publikFilter(Request $request): array
+    {
+        $tahunList = $this->tahunList();
+        $diminta = (int) $request->query('Tahun');
+        $sekarang = (int) date('Y');
+        $tahun = in_array($diminta, $tahunList, true) ? $diminta
+            : (DB::table('ppm_kuesioner')->where('tahun', $sekarang)->exists() ? $sekarang : ($tahunList[0] ?? $sekarang));
+
+        $perusahaan = IkmMaster::perusahaan();
+        $kode = strtoupper(trim((string) $request->query('perusahaan')));
+        $kode = array_key_exists($kode, $perusahaan) ? $kode : null;
+
+        return [
+            'tahun_list' => $tahunList,
+            'tahun' => $tahun,
+            'perusahaan' => $kode,
+            'perusahaan_opsi' => collect($perusahaan)->map(fn ($nama, $k) => "{$k} · {$nama}")->all(),
+            'filter' => fn ($t) => ['perusahaan' => $kode, 'desa' => null, 'tahun' => $t, 'dari' => null, 'sampai' => null],
+        ];
+    }
+
     /** Tahun yang punya data, terbaru dulu; tahun berjalan selalu ada. */
     public function tahunList(): array
     {
@@ -107,7 +134,7 @@ class IkmLaporan
         return [
             'filter' => $f + [
                 'perusahaan_nama' => $f['perusahaan'] ? IkmMaster::namaPerusahaan($f['perusahaan']) : 'Semua perusahaan (Bayan Group)',
-                'desa_nama' => $f['desa'] ? IkmMaster::namaDesa($f['desa']) : 'Semua desa',
+                'desa_nama' => $f['desa'] ? IkmMaster::namaDesa($f['desa']) : 'Semua desa / tempat',
                 'periode' => $this->periodeLabel($f),
             ],
             'jumlah' => $jumlah,
@@ -173,28 +200,38 @@ class IkmLaporan
 
         $perKategori = DB::table('ppm_kuesioner_program')->whereIn('kuesioner_id', $ids)
             ->selectRaw('kategori, COUNT(DISTINCT kuesioner_id) as n')->groupBy('kategori')->pluck('n', 'kategori')->all();
+        // Program Master PPM, ditambah kategori lama yang masih ada di jawaban terdahulu
+        $urutan = array_values(array_unique(array_merge(IkmMaster::kategori(), array_keys($perKategori))));
         $kategori = [];
-        foreach (IkmKuesioner::kategori() as $k) {
-            $kategori[$k] = (int) ($perKategori[$k] ?? 0);
+        foreach ($urutan as $k) {
+            $kategori[IkmMaster::namaKategori($k)] = (int) ($perKategori[$k] ?? 0);
         }
 
         $rincianMaster = IkmMaster::rincian();
-        $kategoriUrut = array_flip(IkmKuesioner::kategori());
+        $kategoriUrut = array_flip($urutan);
         $rincian = DB::table('ppm_kuesioner_program')->whereIn('kuesioner_id', $ids)->whereNotNull('rincian_id')
             ->selectRaw('rincian_id, kategori, COUNT(DISTINCT kuesioner_id) as n')->groupBy('rincian_id', 'kategori')->get()
             ->map(fn ($r) => [
                 'id' => $r->rincian_id,
                 'nama' => $rincianMaster[$r->rincian_id]['nama'] ?? $r->rincian_id,
-                'kategori' => $r->kategori,
+                'kategori_id' => $r->kategori,
+                'kategori' => IkmMaster::namaKategori($r->kategori),
                 'n' => (int) $r->n,
             ])
-            ->sort(fn ($a, $b) => [$kategoriUrut[$a['kategori']] ?? 99, -$a['n'], $a['id']] <=> [$kategoriUrut[$b['kategori']] ?? 99, -$b['n'], $b['id']])
+            ->sort(fn ($a, $b) => [$kategoriUrut[$a['kategori_id']] ?? 999, -$a['n'], $a['id']] <=> [$kategoriUrut[$b['kategori_id']] ?? 999, -$b['n'], $b['id']])
             ->values()->all();
 
         $tahuSatu = (int) DB::table('ppm_kuesioner_program')->whereIn('kuesioner_id', $ids)->distinct()->count('kuesioner_id');
 
+        // Untuk tampilan: hanya kategori yang dipilih, terbanyak dulu (urutan master bila sama)
+        $posisi = array_flip(array_keys($kategori));
+        $dipilih = array_filter($kategori);
+        uksort($dipilih, fn ($a, $b) => [$dipilih[$b], $posisi[$a]] <=> [$dipilih[$a], $posisi[$b]]);
+
         return [
             'kategori' => $kategori,
+            'kategori_dipilih' => $dipilih,
+            'kategori_catatan' => count($dipilih) . ' dari ' . count($kategori) . ' kategori dipilih responden; kategori lain (0) tidak ditampilkan.',
             'rincian' => $rincian,
             'responden_memilih' => $tahuSatu,
             'responden_tidak_memilih' => max(0, $jumlah - $tahuSatu),

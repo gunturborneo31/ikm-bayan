@@ -16,3 +16,6 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+
+# Panduan admin memuat username & password: jangan di-commit
+/panduan/Panduan Admin*.pdf

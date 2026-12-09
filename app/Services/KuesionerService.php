@@ -42,7 +42,7 @@ class KuesionerService
             'pekerjaan' => ['required', 'string', 'max:100'],
             'penerima_manfaat' => ['required', Rule::in(IkmKuesioner::penerimaManfaat())],
             'kategori' => ['nullable', 'array'],
-            'kategori.*' => ['string', Rule::in(IkmKuesioner::kategori())],
+            'kategori.*' => ['string', Rule::in(IkmMaster::kategori())],
             'rincian' => ['nullable', 'array'],
             'rincian.*' => ['string', 'max:12'],
             'c1' => ['required', Rule::in(array_keys($c1['opsi']))],
@@ -127,7 +127,7 @@ class KuesionerService
         }
         // Rincian yang dicentang otomatis ikut mencentang kategorinya
         $kategoriFinal = array_values(array_unique(array_merge($kategoriDipilih, array_keys($program))));
-        usort($kategoriFinal, fn ($a, $b) => array_search($a, IkmKuesioner::kategori(), true) <=> array_search($b, IkmKuesioner::kategori(), true));
+        usort($kategoriFinal, fn ($a, $b) => array_search($a, IkmMaster::kategori(), true) <=> array_search($b, IkmMaster::kategori(), true));
 
         // B1-B9: label dari nilai, alasan wajib untuk jawaban tertentu
         $jawaban = [];
@@ -244,6 +244,7 @@ class KuesionerService
             'rincian' => $k->program->pluck('rincian_id')->filter()->values()->all(),
             'program' => $k->program->map(fn ($p) => [
                 'kategori' => $p->kategori,
+                'kategori_nama' => IkmMaster::namaKategori($p->kategori),
                 'rincian_id' => $p->rincian_id,
                 'rincian' => $p->rincian_id ? ($rincian[$p->rincian_id]['nama'] ?? $p->rincian_id) : null,
             ])->all(),
