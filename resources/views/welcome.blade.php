@@ -340,7 +340,7 @@ $nilaiSkm = json_encode($nilaiSkm);
                 </div>
 
                 <div class="flex flex-col gap-3 shrink-0">
-                    <a class="js-nav" href="/dashboard?{{ \App\Support\SurveyFilter::queryString() }}">
+                    <a class="js-nav" href="/dashboard?{{ http_build_query(array_filter(['Tahun' => $tahunAktif, 'perusahaan' => $kodePerusahaan])) }}">
                         <button class="w-full bg-white hover:bg-[#ffd6aa] transition-all py-3 2xl:py-4 rounded-[1vw] flex items-center justify-center gap-2 text-xs 2xl:text-sm font-black text-[#FF8800] border border-2 border-[#ffab4c]">
                             <span class="material-symbols-outlined text-xl">group</span>
                             INFO RESPONDEN

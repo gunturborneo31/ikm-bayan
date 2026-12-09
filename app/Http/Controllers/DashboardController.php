@@ -13,59 +13,17 @@ use App\Support\BagianOptions;
 
 class DashboardController extends Controller
 {
+    /** Info Responden: data kuesioner IKM v2 dibaca langsung di view (IkmLaporan). */
     public function index()
     {
-        // echo (""+Session::get('subbidang'));
-        $selects = DB::table('survey_responses')
-            ->get();
-
-        return view('dashboard', compact('selects'));
+        return view('dashboard');
     }
 
-     public function welcome()
+    /** Beranda: data kuesioner IKM v2 dibaca langsung di view (IkmLaporan). */
+    public function welcome()
     {
-        // $tahun = date("Y");
-        // dd($tahun);
-          // echo (""+Session::get('subbidang'));
-        $responden = [];
-        $singkatan = [];
-
-
-        // Ambil data agregat seluruh tahun
-        $allYears = DB::table('survey_responses')
-            ->select(DB::raw('YEAR(created_at) as tahun'), DB::raw('COUNT(*) as total'))
-            ->groupBy(DB::raw('YEAR(created_at)'))
-            ->orderBy('tahun')
-            ->get();
-
-        $responden = [];
-        $singkatan = [];
-        foreach ($allYears as $i => $row) {
-            $responden[$i] = $row->total;
-            $singkatan[$i] = $row->tahun;
-        }
-        $jml = count($responden);
-
-
-        $responden = json_encode($responden);
-        $singkatan = json_encode($singkatan);
-
-        // Pastikan $selects terdefinisi untuk compact()
-        $selects = DB::table('survey_responses')->get();
-
-        $i = '/' . ltrim(request()->path(), '/');
-        // dd ($jml);
-
-        $bln = null;
-        if($i == '/remake'){
-            // ...existing code...
-        } else {
-            // Kirim data tren tahunan ke view, label grafik batang: "Tren SKM Tahunan"
-            return view('welcome', compact('selects','responden','bln','jml', 'singkatan'));
-        }
-        // return view('welcome', compact('selects','responden','bln','jml', 'singkatan'));
+        return view('welcome');
     }
-
 
     public function cariDashboard(Request $request)
     {

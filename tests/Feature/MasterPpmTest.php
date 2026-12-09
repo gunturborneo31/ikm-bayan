@@ -162,4 +162,31 @@ class MasterPpmTest extends TestCase
         $this->post('/master-ppm/import', ['file' => UploadedFile::fake()->createWithContent('x.json', '{"rusak":'), 'konfirmasi' => 1])->assertSessionHas('error');
         $this->assertSame(51, DB::table('ppm_rincian')->count());
     }
+
+    public function test_jumlah_penilaian_menghitung_kuesioner_v2(): void
+    {
+        $abit = (int) DB::table('ppm_desa')->where('nama', 'Abit')->value('id');
+        $awal = fn (string $var, $key) => $this->get('/master-ppm?tab=program')->viewData($var)[$key] ?? 0;
+        $rincianAwal = $awal('pemakaianRincian', 'P1.1.1');
+
+        $payload = [
+            'perusahaan_kode' => 'FSP', 'desa_id' => $abit, 'nama_responden' => 'Uji Master', 'usia' => 30,
+            'jenis_kelamin' => 'Perempuan', 'pekerjaan' => 'Guru', 'penerima_manfaat' => 'Ya',
+            'kategori' => ['P1.1'], 'rincian' => ['P1.1.1'], 'c1' => 'Tahu', 'c1_isian' => 'Beasiswa',
+        ];
+        foreach (range(1, 9) as $i) {
+            $payload["b{$i}"] = 4;
+        }
+        $this->post('/skm', $payload)->assertSessionHasNoErrors();
+
+        $res = $this->get('/master-ppm?tab=program');
+        $this->assertSame($rincianAwal + 1, $res->viewData('pemakaianRincian')['P1.1.1']);
+        $this->assertGreaterThanOrEqual(1, $res->viewData('pemakaianDesa')[$abit]);
+        $this->assertGreaterThanOrEqual(1, $res->viewData('pemakaianPerusahaan')['FSP']);
+
+        // Data yang sudah dipakai kuesioner v2 tidak bisa dihapus
+        $this->delete('/master-ppm/rincian/P1.1.1')->assertSessionHas('error');
+        $this->delete("/master-ppm/desa/{$abit}")->assertSessionHas('error');
+        $this->assertTrue(DB::table('ppm_rincian')->where('id', 'P1.1.1')->exists());
+    }
 }

@@ -27,15 +27,15 @@ class MasterPpmController extends Controller
         $tab = in_array($request->query('tab'), self::TABS, true) ? $request->query('tab') : 'program';
 
         $desa = DB::table('ppm_desa')->orderBy('urutan')->orderBy('nama')->get();
-        $pemakaianDesa = DB::table('survey_responses')->whereNotNull('desa_id')->selectRaw('desa_id, COUNT(*) n')->groupBy('desa_id')->pluck('n', 'desa_id');
+        $pemakaianDesa = $this->pemakaian('desa');
         $rincianPerDesa = DB::table('ppm_rincian_lokasi')->whereNotNull('desa_id')->selectRaw('desa_id, COUNT(DISTINCT rincian_id) n')->groupBy('desa_id')->pluck('n', 'desa_id');
 
         $perusahaan = DB::table('ppm_perusahaan')->orderBy('urutan')->get();
-        $pemakaianPerusahaan = DB::table('survey_responses')->whereNotNull('perusahaan_dinilai')->selectRaw('perusahaan_dinilai k, COUNT(*) n')->groupBy('perusahaan_dinilai')->pluck('n', 'k');
+        $pemakaianPerusahaan = $this->pemakaian('perusahaan');
 
         $program = DB::table('ppm_program')->orderBy('urutan')->orderBy('id')->get();
         $rincian = DB::table('ppm_rincian')->orderBy('urutan')->get()->groupBy('program_id');
-        $pemakaianRincian = DB::table('survey_responses')->whereNotNull('rincian_id')->selectRaw('rincian_id, COUNT(*) n')->groupBy('rincian_id')->pluck('n', 'rincian_id');
+        $pemakaianRincian = $this->pemakaian('rincian');
         $desaPerRincian = DB::table('ppm_rincian_lokasi')->whereNotNull('desa_id')->selectRaw('rincian_id, COUNT(DISTINCT desa_id) n')->groupBy('rincian_id')->pluck('n', 'rincian_id');
 
         return view('master-ppm.index', compact(
@@ -85,7 +85,7 @@ class MasterPpmController extends Controller
 
     public function destroyDesa(int $id)
     {
-        if (DB::table('survey_responses')->where('desa_id', $id)->exists()) {
+        if ($this->pemakaian('desa', $id)) {
             return $this->back('desa', 'Desa ini sudah dipakai pada penilaian, jadi tidak dapat dihapus. Nonaktifkan saja agar tidak tampil di survei.', true);
         }
 
@@ -132,7 +132,8 @@ class MasterPpmController extends Controller
         if ($kode === PpmCatalog::GRUP) {
             return $this->back('perusahaan', 'BAYAN (grup) tidak dapat dihapus.', true);
         }
-        $dipakai = DB::table('survey_responses')->where('perusahaan_dinilai', $kode)->orWhere('perusahaan_jawaban', $kode)->exists();
+        $dipakai = $this->pemakaian('perusahaan', $kode)
+            || DB::table('survey_responses')->where('perusahaan_jawaban', $kode)->exists();
         if ($dipakai) {
             return $this->back('perusahaan', "Perusahaan {$kode} sudah dipakai pada penilaian, jadi tidak dapat dihapus.", true);
         }
@@ -191,7 +192,7 @@ class MasterPpmController extends Controller
         if (DB::table('ppm_rincian')->where('program_id', $id)->exists()) {
             return $this->back('program', "Program {$id} masih berisi rincian. Hapus rinciannya dulu.", true, "program-{$id}");
         }
-        if (DB::table('survey_responses')->where('program_id', $id)->exists()) {
+        if ($this->pemakaian('program', $id)) {
             return $this->back('program', "Program {$id} sudah dipakai pada penilaian, jadi tidak dapat dihapus.", true, "program-{$id}");
         }
         DB::table('ppm_program')->where('id', $id)->delete();
@@ -247,7 +248,7 @@ class MasterPpmController extends Controller
             }
         }
 
-        $jumlahPenilaian = DB::table('survey_responses')->where('rincian_id', $id)->count();
+        $jumlahPenilaian = $this->pemakaian('rincian', $id);
         $penilai = array_filter(explode(',', (string) $rincian->penilai));
 
         return view('master-ppm.rincian', compact(
@@ -331,7 +332,7 @@ class MasterPpmController extends Controller
     public function destroyRincian(string $id)
     {
         $programId = DB::table('ppm_rincian')->where('id', $id)->value('program_id');
-        if (DB::table('survey_responses')->where('rincian_id', $id)->exists()) {
+        if ($this->pemakaian('rincian', $id)) {
             return $this->back('program', "Rincian {$id} sudah dipakai pada penilaian, jadi tidak dapat dihapus. Matikan \"Tampilkan di survei\" saja.", true, "program-{$programId}");
         }
 
@@ -379,6 +380,41 @@ class MasterPpmController extends Controller
     }
 
     // ── Helper ───────────────────────────────────────────────────────────
+
+    /**
+     * Jumlah penilaian yang memakai desa/perusahaan/program/rincian:
+     * kuesioner IKM v2 (ppm_kuesioner) ditambah data lama (survey_responses).
+     * Tanpa $id: daftar jumlah per id. Dengan $id: jumlah untuk id itu saja.
+     */
+    private function pemakaian(string $jenis, int|string|null $id = null): array|int
+    {
+        [$lama, $baru] = match ($jenis) {
+            'desa' => [['survey_responses', 'desa_id'], ['ppm_kuesioner', 'desa_id', 'id']],
+            'perusahaan' => [['survey_responses', 'perusahaan_dinilai'], ['ppm_kuesioner', 'perusahaan_kode', 'id']],
+            'program' => [['survey_responses', 'program_id'], ['ppm_kuesioner_program', 'kategori', 'kuesioner_id']],
+            'rincian' => [['survey_responses', 'rincian_id'], ['ppm_kuesioner_program', 'rincian_id', 'kuesioner_id']],
+        };
+
+        $hitung = function (string $tabel, string $kolom, string $unik = 'id') use ($id) {
+            $q = DB::table($tabel)->whereNotNull($kolom);
+            if ($id !== null) {
+                return (int) $q->where($kolom, $id)->distinct()->count($unik);
+            }
+
+            return $q->selectRaw("{$kolom} k, COUNT(DISTINCT {$unik}) n")->groupBy($kolom)->pluck('n', 'k')->all();
+        };
+
+        $a = $hitung(...$lama);
+        $b = $hitung(...$baru);
+        if ($id !== null) {
+            return $a + $b;
+        }
+        foreach ($b as $k => $n) {
+            $a[$k] = ($a[$k] ?? 0) + $n;
+        }
+
+        return $a;
+    }
 
     private function back(string $tab, string $message, bool $error = false, ?string $anchor = null)
     {
