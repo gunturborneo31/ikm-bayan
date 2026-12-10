@@ -15,6 +15,13 @@ return [
      */
     'zona_waktu' => env('SKM_ZONA_WAKTU', 'Asia/Makassar'),
 
+    /*
+     * Tag Google (Google Tag Manager / Analytics), dipasang di setiap halaman
+     * lewat partials/google-tag. Kosongkan GOOGLE_TAG_ID= di .env untuk mematikan
+     * (mis. di laptop agar kunjungan uji tidak tercatat), lalu: php artisan config:clear
+     */
+    'google_tag_id' => env('GOOGLE_TAG_ID', 'GTM-TLXVG8H7'),
+
     'departments' => [
         'organisasi' => 'Bagian Organisasi',
         'umum' => 'Bagian Umum',

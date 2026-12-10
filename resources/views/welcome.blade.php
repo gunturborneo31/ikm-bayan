@@ -99,6 +99,7 @@ $nilaiSkm = json_encode($nilaiSkm);
 <html lang="en">
 
 <head>
+    @include('partials.google-tag')
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>E-SKM PPM Bayan Group - Dashboard</title>
