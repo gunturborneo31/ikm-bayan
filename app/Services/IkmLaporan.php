@@ -57,7 +57,7 @@ class IkmLaporan
         } elseif (in_array((int) $tahun, $tahunList, true)) {
             $tahun = (int) $tahun;
         } else {
-            $tahun = $tahunList[0] ?? (int) date('Y');
+            $tahun = $this->tahunDefault();
         }
 
         return [
@@ -79,9 +79,7 @@ class IkmLaporan
     {
         $tahunList = $this->tahunList();
         $diminta = (int) $request->query('Tahun');
-        $sekarang = (int) date('Y');
-        $tahun = in_array($diminta, $tahunList, true) ? $diminta
-            : (DB::table('ppm_kuesioner')->where('tahun', $sekarang)->exists() ? $sekarang : ($tahunList[0] ?? $sekarang));
+        $tahun = in_array($diminta, $tahunList, true) ? $diminta : $this->tahunDefault();
 
         $perusahaan = IkmMaster::perusahaan();
         $kode = strtoupper(trim((string) $request->query('perusahaan')));
@@ -100,7 +98,21 @@ class IkmLaporan
     public function tahunList(): array
     {
         return DB::table('ppm_kuesioner')->distinct()->pluck('tahun')->map(fn ($y) => (int) $y)
-            ->push((int) date('Y'))->unique()->sortDesc()->values()->all();
+            ->push((int) now()->year)->unique()->sortDesc()->values()->all();
+    }
+
+    /**
+     * Tahun bawaan filter: tahun berjalan bila sudah ada kuesioner, selain itu
+     * tahun terakhir yang punya data (mis. awal Januari sebelum ada survei baru).
+     */
+    public function tahunDefault(): int
+    {
+        $sekarang = (int) now()->year;
+        if (DB::table('ppm_kuesioner')->where('tahun', $sekarang)->exists()) {
+            return $sekarang;
+        }
+
+        return (int) (DB::table('ppm_kuesioner')->where('tahun', '<', $sekarang)->max('tahun') ?? $sekarang);
     }
 
     public function periodeLabel(array $f): string

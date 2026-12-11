@@ -60,6 +60,27 @@ class LaporanIkmTest extends TestCase
         return $l->build($l->filter(Request::create('/laporan-ikm', 'GET', $query + ['tahun' => self::TAHUN])));
     }
 
+    public function test_tahun_bawaan_saat_tahun_baru_belum_ada_data(): void
+    {
+        // 5 Januari tahun berikutnya: belum ada kuesioner tahun itu -> tampilkan tahun terakhir yang ada datanya
+        \Illuminate\Support\Carbon::setTestNow((self::TAHUN + 1) . '-01-05 08:00:00');
+        try {
+            $this->buat('BT', 'Buluq Sen', [4, 4, 4, 4, 4, 4, 4, 4, 4]);
+            $l = app(IkmLaporan::class);
+
+            $this->assertSame(self::TAHUN, $l->filter(Request::create('/laporan-ikm'))['tahun']);
+            $this->assertSame(self::TAHUN, $l->publikFilter(Request::create('/'))['tahun']);
+            $this->assertContains(self::TAHUN + 1, $l->tahunList(), 'tahun berjalan tetap bisa dipilih');
+
+            // Begitu ada kuesioner tahun berjalan, tahun berjalan menjadi bawaan
+            $this->buat('BT', 'Buluq Sen', [4, 4, 4, 4, 4, 4, 4, 4, 4], ['tanggal' => (self::TAHUN + 1) . '-01-04']);
+            $this->assertSame(self::TAHUN + 1, $l->filter(Request::create('/laporan-ikm'))['tahun']);
+            $this->assertSame(self::TAHUN + 1, $l->publikFilter(Request::create('/'))['tahun']);
+        } finally {
+            \Illuminate\Support\Carbon::setTestNow();
+        }
+    }
+
     public function test_mutu_sesuai_rentang(): void
     {
         $this->assertSame('A', IkmKuesioner::mutu(88.31)['mutu']);
