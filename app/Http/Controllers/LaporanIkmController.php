@@ -26,9 +26,9 @@ class LaporanIkmController extends Controller
         return view('laporan-ikm.index', [
             'r' => $this->laporan->build($filter),
             'perusahaanOpsi' => IkmMaster::perusahaan(),
-            'desaOpsi' => $filter['perusahaan'] ? IkmMaster::desaPerusahaan($filter['perusahaan']) : IkmMaster::desa(),
-            'desaPerusahaan' => IkmMaster::forForm()['perusahaan'],
-            'semuaDesa' => IkmMaster::desa(),
+            'desaOpsi' => IkmMaster::desaLaporan($filter['perusahaan']),
+            'desaPerusahaan' => IkmMaster::forLaporan(),
+            'semuaDesa' => IkmMaster::desaLaporan(),
             'tahunOpsi' => $this->laporan->tahunList(),
             'qs' => http_build_query(array_filter($request->only(['perusahaan', 'desa', 'tahun', 'dari', 'sampai']), fn ($v) => $v !== null && $v !== '')),
         ]);

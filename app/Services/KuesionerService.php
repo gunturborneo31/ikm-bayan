@@ -100,7 +100,8 @@ class KuesionerService
 
         // A2: desa harus desa binaan perusahaan terpilih
         if (! array_key_exists($desaId, IkmMaster::desaPerusahaan($kode))) {
-            throw ValidationException::withMessages(['desa_id' => 'A2 Desa ini bukan desa binaan ' . $perusahaan[$kode] . '.']);
+            throw ValidationException::withMessages(['desa_id' => 'A2 Desa/tempat ini bukan desa binaan ' . $perusahaan[$kode]
+                . ' atau sedang dinonaktifkan di Master PPM.']);
         }
 
         // A8: rincian harus milik perusahaan & desa; kategori harus punya rincian di desa itu

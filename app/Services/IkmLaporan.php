@@ -29,7 +29,7 @@ class IkmLaporan
         $perusahaan = strtoupper(trim((string) $request->query('perusahaan')));
         $perusahaan = array_key_exists($perusahaan, IkmMaster::perusahaan()) ? $perusahaan : null;
 
-        $desaOpsi = $perusahaan ? IkmMaster::desaPerusahaan($perusahaan) : IkmMaster::desa();
+        $desaOpsi = IkmMaster::desaLaporan($perusahaan);
         $desa = (int) $request->query('desa');
         $desa = array_key_exists($desa, $desaOpsi) ? $desa : null;
 
@@ -392,7 +392,7 @@ class IkmLaporan
         $pd = $susun($agg(['k.perusahaan_kode as p', 'k.desa_id as d']), fn ($r) => $r->p . '|' . $r->d);
         $perDesaPerusahaan = [];
         foreach ($perusahaan as $kode => $nama) {
-            foreach (IkmMaster::desaPerusahaan($kode) as $id => $desa) {
+            foreach (IkmMaster::desaLaporan($kode) as $id => $desa) {
                 if ($desaFilter($id)) {
                     $perDesaPerusahaan[] = $baris(['perusahaan_kode' => $kode, 'perusahaan' => $nama, 'desa_id' => $id, 'desa' => $desa], $pd["{$kode}|{$id}"] ?? null);
                 }
@@ -407,10 +407,10 @@ class IkmLaporan
 
         $dd = $susun($agg(['k.desa_id as d']), fn ($r) => (int) $r->d);
         $perDesa = [];
-        $desaList = $f['perusahaan'] ? IkmMaster::desaPerusahaan($f['perusahaan']) : IkmMaster::desa();
+        $desaList = IkmMaster::desaLaporan($f['perusahaan']);
         foreach ($desaList as $id => $nama) {
             if ($desaFilter($id)) {
-                $perDesa[] = $baris(['desa_id' => $id, 'desa' => $nama, 'perusahaan' => implode(', ', IkmMaster::perusahaanDesa()[$id] ?? [])], $dd[$id] ?? null);
+                $perDesa[] = $baris(['desa_id' => $id, 'desa' => $nama, 'perusahaan' => implode(', ', IkmMaster::perusahaanDesaLaporan()[$id] ?? [])], $dd[$id] ?? null);
             }
         }
 

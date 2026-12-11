@@ -81,6 +81,44 @@ class LaporanIkmTest extends TestCase
         }
     }
 
+    public function test_desa_nonaktif_hilang_dari_survei_tetapi_tetap_di_laporan(): void
+    {
+        $this->buat('BT', 'Buluq Sen', [4, 4, 4, 4, 4, 4, 4, 4, 4]);
+        $this->buat('BT', 'Kecamatan Tabang', [3, 3, 3, 3, 3, 3, 3, 3, 3]);
+        $buluq = (int) DB::table('ppm_desa')->where('nama', 'Buluq Sen')->value('id');
+        $kec = (int) DB::table('ppm_desa')->where('nama', 'Kecamatan Tabang')->value('id');
+        DB::table('ppm_desa')->whereIn('id', [$buluq, $kec])->update(['is_active' => false]);
+        IkmMaster::flush();
+
+        // Survei: tidak bisa dipilih dan ditolak saat disimpan
+        $a2 = collect(collect(IkmMaster::forForm()['perusahaan'])->firstWhere('kode', 'BT')['desa'])->pluck('id')->all();
+        $this->assertNotContains($buluq, $a2);
+        $this->assertNotContains($kec, $a2);
+        $this->expectExceptionOnSave(fn () => $this->buat('BT', 'Buluq Sen', [4, 4, 4, 4, 4, 4, 4, 4, 4]));
+
+        // Laporan: tetap bisa disaring (dengan & tanpa perusahaan) dan muncul di rekap per desa
+        $this->assertSame(1, $this->laporan(['desa' => $kec])['jumlah']);
+        $this->assertSame(1, $this->laporan(['perusahaan' => 'BT', 'desa' => $buluq])['jumlah']);
+        $rekap = collect($this->laporan(['perusahaan' => 'BT'])['rekap']['per_desa'])->pluck('desa')->all();
+        $this->assertContains('Kecamatan Tabang', $rekap, 'rekap per desa tetap memuat kecamatan nonaktif');
+        $this->assertContains('Buluq Sen', $rekap, 'rekap per desa tetap memuat desa nonaktif');
+        $res = $this->get('/laporan-ikm?perusahaan=BT&tahun=' . self::TAHUN)->assertOk();
+        $this->assertArrayHasKey($kec, $res->viewData('desaOpsi'));
+        $this->assertArrayHasKey($buluq, $res->viewData('desaOpsi'));
+        $this->assertSame(1, $this->get("/kuesioner?tahun=" . self::TAHUN . "&desa={$kec}")->viewData('page')->total());
+        $res->assertSee('Kecamatan Tabang');
+    }
+
+    private function expectExceptionOnSave(callable $fn): void
+    {
+        try {
+            $fn();
+            $this->fail('Desa nonaktif seharusnya ditolak.');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->assertArrayHasKey('desa_id', $e->errors());
+        }
+    }
+
     public function test_mutu_sesuai_rentang(): void
     {
         $this->assertSame('A', IkmKuesioner::mutu(88.31)['mutu']);

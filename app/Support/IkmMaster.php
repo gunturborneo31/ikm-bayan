@@ -31,7 +31,7 @@ class IkmMaster
         return self::load()['desa'];
     }
 
-    /** [desa_id => nama] desa binaan satu perusahaan (A2). */
+    /** [desa_id => nama] desa/tempat AKTIF binaan satu perusahaan (pilihan A2 survei & validasi simpan). */
     public static function desaPerusahaan(string $kode): array
     {
         $out = [];
@@ -42,7 +42,50 @@ class IkmMaster
         return $out;
     }
 
-    /** [desa_id => [kode, ...]] perusahaan yang membina tiap desa. */
+    /**
+     * [desa_id => nama] desa/tempat untuk filter & rekap laporan: semua desa binaan
+     * (termasuk yang dinonaktifkan) ditambah tempat yang sudah punya kuesioner,
+     * agar data lama tetap bisa disaring. Tanpa $kode: semua perusahaan.
+     */
+    public static function desaLaporan(?string $kode = null): array
+    {
+        $data = self::load();
+        if ($kode === null) {
+            return $data['desa'];
+        }
+        $out = [];
+        foreach ($data['perusahaan_desa_laporan'][$kode] ?? [] as $id) {
+            $out[$id] = $data['desa'][$id];
+        }
+
+        return $out;
+    }
+
+    /** Daftar desa laporan per perusahaan untuk JavaScript filter: [['kode', 'desa' => [['id', 'nama']]]]. */
+    public static function forLaporan(): array
+    {
+        $out = [];
+        foreach (self::perusahaan() as $kode => $nama) {
+            $out[] = ['kode' => $kode, 'nama' => $nama, 'desa' => collect(self::desaLaporan($kode))->map(fn ($n, $id) => ['id' => $id, 'nama' => $n])->values()->all()];
+        }
+
+        return $out;
+    }
+
+    /** [desa_id => [kode, ...]] perusahaan yang membina tiap desa (untuk laporan, termasuk desa nonaktif). */
+    public static function perusahaanDesaLaporan(): array
+    {
+        $out = [];
+        foreach (self::load()['perusahaan_desa_laporan'] as $kode => $ids) {
+            foreach ($ids as $id) {
+                $out[$id][] = $kode;
+            }
+        }
+
+        return $out;
+    }
+
+    /** [desa_id => [kode, ...]] perusahaan yang membina tiap desa aktif (survei). */
     public static function perusahaanDesa(): array
     {
         $out = [];
@@ -130,7 +173,7 @@ class IkmMaster
         if (self::$cache !== null) {
             return self::$cache;
         }
-        $empty = ['perusahaan' => [], 'desa' => [], 'perusahaan_desa' => [], 'pilihan' => [], 'rincian' => [], 'program' => [], 'kategori' => []];
+        $empty = ['perusahaan' => [], 'desa' => [], 'perusahaan_desa' => [], 'perusahaan_desa_laporan' => [], 'pilihan' => [], 'rincian' => [], 'program' => [], 'kategori' => []];
         if (! Schema::hasTable('ppm_perusahaan_desa')) {
             return self::$cache = $empty;
         }
@@ -139,12 +182,23 @@ class IkmMaster
             ->join('ppm_perusahaan', 'ppm_perusahaan.kode', '=', 'ppm_perusahaan_desa.perusahaan_kode')
             ->join('ppm_desa', 'ppm_desa.id', '=', 'ppm_perusahaan_desa.desa_id')
             ->orderBy('ppm_perusahaan.urutan')->orderBy('ppm_perusahaan_desa.urutan')
-            ->get(['ppm_perusahaan.kode', 'ppm_perusahaan.nama as perusahaan', 'ppm_desa.id as desa_id', 'ppm_desa.nama as desa']);
+            ->get(['ppm_perusahaan.kode', 'ppm_perusahaan.nama as perusahaan', 'ppm_desa.id as desa_id', 'ppm_desa.nama as desa', 'ppm_desa.is_active']);
 
-        $perusahaan = $perusahaanDesa = $desa = [];
+        // perusahaan_desa = pilihan survei (hanya tempat aktif);
+        // perusahaan_desa_laporan = filter & rekap laporan (termasuk nonaktif & tempat yang sudah punya kuesioner)
+        $perusahaan = $perusahaanDesa = $laporanDesa = $desa = [];
+        $tambahLaporan = function (string $kode, int $id) use (&$laporanDesa) {
+            if (! in_array($id, $laporanDesa[$kode] ?? [], true)) {
+                $laporanDesa[$kode][] = $id;
+            }
+        };
         foreach ($pd as $row) {
             $perusahaan[$row->kode] = $row->perusahaan;
-            $perusahaanDesa[$row->kode][] = (int) $row->desa_id;
+            $perusahaanDesa[$row->kode] ??= [];
+            if ($row->is_active) {
+                $perusahaanDesa[$row->kode][] = (int) $row->desa_id;
+            }
+            $tambahLaporan($row->kode, (int) $row->desa_id);
             $desa[(int) $row->desa_id] = $row->desa;
         }
 
@@ -153,15 +207,29 @@ class IkmMaster
             $kecamatan = DB::table('ppm_rincian_lokasi')
                 ->join('ppm_desa', 'ppm_desa.id', '=', 'ppm_rincian_lokasi.desa_id')
                 ->join('ppm_rincian', 'ppm_rincian.id', '=', 'ppm_rincian_lokasi.rincian_id')
-                ->where('ppm_desa.jenis', PpmTempat::KECAMATAN)->where('ppm_desa.is_active', true)->where('ppm_rincian.is_active', true)
+                ->where('ppm_desa.jenis', PpmTempat::KECAMATAN)
                 ->whereIn('ppm_rincian_lokasi.perusahaan_kode', array_keys($perusahaan))
                 ->orderBy('ppm_desa.urutan')->orderBy('ppm_desa.nama')
-                ->distinct()->get(['ppm_rincian_lokasi.perusahaan_kode', 'ppm_desa.id', 'ppm_desa.nama', 'ppm_desa.urutan']);
+                ->get(['ppm_rincian_lokasi.perusahaan_kode', 'ppm_desa.id', 'ppm_desa.nama', 'ppm_desa.urutan', 'ppm_desa.is_active as desa_aktif', 'ppm_rincian.is_active as rincian_aktif']);
             foreach ($kecamatan as $k) {
-                if (! in_array((int) $k->id, $perusahaanDesa[$k->perusahaan_kode], true)) {
+                // Survei: hanya kecamatan aktif yang punya rincian aktif. Laporan: semua.
+                if ($k->desa_aktif && $k->rincian_aktif && ! in_array((int) $k->id, $perusahaanDesa[$k->perusahaan_kode], true)) {
                     $perusahaanDesa[$k->perusahaan_kode][] = (int) $k->id;
                 }
+                $tambahLaporan($k->perusahaan_kode, (int) $k->id);
                 $desa[(int) $k->id] = $k->nama;
+            }
+        }
+
+        // Tempat yang sudah punya kuesioner tetap bisa disaring walau sudah dilepas dari master
+        if (Schema::hasTable('ppm_kuesioner')) {
+            $terpakai = DB::table('ppm_kuesioner as k')->join('ppm_desa as d', 'd.id', '=', 'k.desa_id')
+                ->distinct()->get(['k.perusahaan_kode', 'd.id', 'd.nama']);
+            foreach ($terpakai as $t) {
+                if (isset($perusahaan[$t->perusahaan_kode])) {
+                    $tambahLaporan($t->perusahaan_kode, (int) $t->id);
+                    $desa[(int) $t->id] = $t->nama;
+                }
             }
         }
         asort($desa, SORT_NATURAL | SORT_FLAG_CASE);
@@ -215,6 +283,7 @@ class IkmMaster
             'perusahaan' => $perusahaan,
             'desa' => $desa,
             'perusahaan_desa' => $perusahaanDesa,
+            'perusahaan_desa_laporan' => $laporanDesa,
             'pilihan' => $pilihan,
             'rincian' => $rincian,
             'program' => $program,

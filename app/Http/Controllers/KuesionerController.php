@@ -37,7 +37,7 @@ class KuesionerController extends Controller
             'filter' => $filter,
             'periode' => $laporan->periodeLabel($filter),
             'perusahaanOpsi' => IkmMaster::perusahaan(),
-            'desaOpsi' => $filter['perusahaan'] ? IkmMaster::desaPerusahaan($filter['perusahaan']) : IkmMaster::desa(),
+            'desaOpsi' => IkmMaster::desaLaporan($filter['perusahaan']),
             'tahunOpsi' => $laporan->tahunList(),
             'cari' => $cari,
             'penginput' => $penginput ? \App\Support\Akses::penginputLabel($penginput, null) : null,
