@@ -50,7 +50,7 @@
                 </select>
             </label>
             <label class="text-xs font-bold text-gray-700">1c. Tahun
-                <select name="tahun" class="mt-1 w-full rounded-lg border-orange-200 text-sm">
+                <select name="tahun" id="fTahun" class="mt-1 w-full rounded-lg border-orange-200 text-sm">
                     <option value="semua" @selected($f['tahun'] === 'semua')>Semua tahun</option>
                     @foreach ($tahunOpsi as $y)
                         <option value="{{ $y }}" @selected($f['tahun'] === $y)>{{ $y }}</option>
@@ -73,7 +73,7 @@
                 <a href="{{ route('laporan-ikm') }}" class="rounded-lg bg-gray-100 px-3 py-2 text-sm font-bold text-gray-700">Reset</a>
             </div>
         </form>
-        <p class="mt-2 text-xs text-gray-500">Rentang tanggal (Dari/Sampai) mengalahkan pilihan tahun. Saat ini:
+        <p class="mt-2 text-xs text-gray-500">Perusahaan, desa/tempat dan tahun langsung diterapkan saat dipilih; rentang tanggal diterapkan dengan tombol Terapkan dan mengalahkan pilihan tahun. Saat ini:
             <b>{{ $f['perusahaan_nama'] }}</b> · <b>{{ $f['desa_nama'] }}</b> · <b>{{ $f['periode'] }}</b> · <b>{{ number_format($r['jumlah']) }}</b> kuesioner.</p>
     </div>
 
@@ -275,6 +275,7 @@
     (() => {
         const perusahaan = @json($desaPerusahaan);
         const semua = @json($semuaDesa);
+        const form = document.getElementById('filterForm');
         const pSel = document.getElementById('fPerusahaan'), dSel = document.getElementById('fDesa');
         pSel.addEventListener('change', () => {
             const p = perusahaan.find((x) => x.kode === pSel.value);
@@ -282,6 +283,14 @@
             const cur = dSel.value;
             dSel.innerHTML = '<option value="">Semua desa / tempat</option>' + list.map((d) => `<option value="${d.id}">${d.nama}</option>`).join('');
             if (list.some((d) => String(d.id) === cur)) dSel.value = cur;
+            form.submit();
+        });
+        // Desa & tahun langsung diterapkan; memilih tahun mengosongkan rentang tanggal
+        dSel.addEventListener('change', () => form.submit());
+        document.getElementById('fTahun').addEventListener('change', () => {
+            form.dari.value = '';
+            form.sampai.value = '';
+            form.submit();
         });
     })();
 </script>

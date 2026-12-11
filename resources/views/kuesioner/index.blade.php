@@ -30,22 +30,22 @@
                 </select>
             </label>
             <label>Desa / tempat
-                <select name="desa" class="mt-1 w-full rounded-lg border-orange-200 text-sm">
+                <select name="desa" onchange="this.form.submit()" class="mt-1 w-full rounded-lg border-orange-200 text-sm">
                     <option value="">Semua</option>
                     @foreach ($desaOpsi as $id => $nama)<option value="{{ $id }}" @selected($filter['desa'] === $id)>{{ $nama }}</option>@endforeach
                 </select>
             </label>
             <label>Tahun
-                <select name="tahun" class="mt-1 w-full rounded-lg border-orange-200 text-sm">
+                <select name="tahun" onchange="this.form.dari.value='';this.form.sampai.value='';this.form.submit()" class="mt-1 w-full rounded-lg border-orange-200 text-sm">
                     <option value="semua" @selected($filter['tahun'] === 'semua')>Semua</option>
                     @foreach ($tahunOpsi as $y)<option value="{{ $y }}" @selected($filter['tahun'] === $y)>{{ $y }}</option>@endforeach
                 </select>
             </label>
             <label>Dari <input type="date" name="dari" value="{{ $filter['dari'] }}" class="mt-1 w-full rounded-lg border-orange-200 text-sm"></label>
             <label>Sampai <input type="date" name="sampai" value="{{ $filter['sampai'] }}" class="mt-1 w-full rounded-lg border-orange-200 text-sm"></label>
-            <label>Cari nama / pekerjaan
+            <label>Cari nama / pekerjaan (tekan Enter)
                 <div class="mt-1 flex gap-1"><input type="search" name="q" value="{{ $cari }}" class="w-full rounded-lg border-orange-200 text-sm">
-                <button class="rounded-lg bg-orange-600 px-3 text-white">Cari</button></div>
+                <button class="rounded-lg bg-orange-600 px-3 text-white" title="Terapkan semua filter">Terapkan</button></div>
             </label>
         </form>
 
