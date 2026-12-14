@@ -96,6 +96,15 @@ Route::middleware('admin.session')->group(function () {
     Route::get('/laporan-ikm', [\App\Http\Controllers\LaporanIkmController::class, 'index'])->name('laporan-ikm');
     Route::get('/laporan-ikm/excel', [\App\Http\Controllers\LaporanIkmController::class, 'excel'])->name('laporan-ikm.excel');
     Route::get('/laporan-ikm/pdf', [\App\Http\Controllers\LaporanIkmController::class, 'pdf'])->name('laporan-ikm.pdf');
+    Route::get('/laporan-ikm/word', [\App\Http\Controllers\LaporanIkmController::class, 'word'])->name('laporan-ikm.word');
+    // Template master laporan Word (hanya admin)
+    Route::middleware('admin.role')->prefix('laporan-template')->name('laporan-template.')
+        ->controller(\App\Http\Controllers\LaporanTemplateController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/unduh', 'unduh')->name('unduh');
+            Route::post('/unggah', 'unggah')->name('unggah');
+            Route::post('/aktifkan', 'aktifkan')->name('aktifkan');
+        });
     Route::get('/kuesioner', [\App\Http\Controllers\KuesionerController::class, 'index'])->name('kuesioner.index');
     Route::get('/kuesioner/{id}', [\App\Http\Controllers\KuesionerController::class, 'show'])->whereNumber('id')->name('kuesioner.show');
     Route::delete('/kuesioner/{id}', [\App\Http\Controllers\KuesionerController::class, 'destroy'])->whereNumber('id')

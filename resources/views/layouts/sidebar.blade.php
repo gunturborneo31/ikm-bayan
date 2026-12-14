@@ -79,6 +79,12 @@
                 </div>
             </details>
             @if (\App\Support\Akses::isAdmin())
+                <a href="/laporan-template"
+                    class="js-admin-nav block rounded-xl px-3 py-2.5 transition {{ str_contains($i, 'laporan-template') ? 'bg-white text-orange-900 shadow-md' : 'text-white hover:bg-orange-100/20' }}">
+                    TEMPLATE LAPORAN
+                </a>
+            @endif
+            @if (\App\Support\Akses::isAdmin())
                 <a href="/master-ppm"
                     class="js-admin-nav block rounded-xl px-3 py-2.5 transition {{ str_contains($i, 'master-ppm') ? 'bg-white text-orange-900 shadow-md' : 'text-white hover:bg-orange-100/20' }}">
                     MASTER DATA PPM

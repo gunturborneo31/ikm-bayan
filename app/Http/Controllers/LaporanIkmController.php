@@ -10,7 +10,7 @@ use Dompdf\Options;
 use Illuminate\Http\Request;
 
 /**
- * Laporan IKM PPM (kuesioner v2): halaman, ekspor Excel dan ekspor PDF.
+ * Laporan IKM PPM (kuesioner v2): halaman, ekspor Excel, PDF, dan laporan Word dari template.
  * Ketiganya memakai data yang sama dari IkmLaporan dengan urutan yang sama.
  */
 class LaporanIkmController extends Controller
@@ -60,6 +60,15 @@ class LaporanIkmController extends Controller
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="' . $this->namaFile($filter) . '.pdf"',
         ]);
+    }
+
+    /** Laporan Word dari template master (menu Template Laporan), diisi data sesuai filter. */
+    public function word(Request $request, \App\Services\LaporanTemplate\TemplateLaporan $template)
+    {
+        $filter = $this->laporan->filter($request);
+        $path = $template->isi($filter);
+
+        return response()->download($path, $this->namaFile($filter) . '.docx')->deleteFileAfterSend(true);
     }
 
     private function namaFile(array $f): string

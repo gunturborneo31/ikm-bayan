@@ -29,6 +29,10 @@
             <div class="flex gap-2">
                 <a href="{{ route('laporan-ikm.excel') }}?{{ $qs }}" class="rounded-lg bg-green-700 px-3 py-2 text-xs font-black text-white hover:bg-green-800">Ekspor Excel</a>
                 <a href="{{ route('laporan-ikm.pdf') }}?{{ $qs }}" class="rounded-lg bg-red-700 px-3 py-2 text-xs font-black text-white hover:bg-red-800">Ekspor PDF</a>
+                <a href="{{ route('laporan-ikm.word') }}?{{ $qs }}" class="rounded-lg bg-blue-700 px-3 py-2 text-xs font-black text-white hover:bg-blue-800" title="Laporan lengkap dari template (bisa diedit di Word)">Laporan Word</a>
+                @if (\App\Support\Akses::isAdmin())
+                    <a href="{{ route('laporan-template.index') }}" class="rounded-lg border border-blue-300 px-3 py-2 text-xs font-bold text-blue-800 hover:bg-blue-50">Atur template</a>
+                @endif
             </div>
         </div>
 
