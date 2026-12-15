@@ -29,7 +29,20 @@
             <div class="flex gap-2">
                 <a href="{{ route('laporan-ikm.excel') }}?{{ $qs }}" class="rounded-lg bg-green-700 px-3 py-2 text-xs font-black text-white hover:bg-green-800">Ekspor Excel</a>
                 <a href="{{ route('laporan-ikm.pdf') }}?{{ $qs }}" class="rounded-lg bg-red-700 px-3 py-2 text-xs font-black text-white hover:bg-red-800">Ekspor PDF</a>
-                <a href="{{ route('laporan-ikm.word') }}?{{ $qs }}" class="rounded-lg bg-blue-700 px-3 py-2 text-xs font-black text-white hover:bg-blue-800" title="Laporan lengkap dari template (bisa diedit di Word)">Laporan Word</a>
+                @php
+                    // Periode & desa dari filter aktif; perusahaan dipilih di menu ini.
+                    $wordQs = fn ($kode) => http_build_query(array_filter(array_merge(request()->only(['desa', 'tahun', 'dari', 'sampai']), ['perusahaan' => $kode]), fn ($v) => $v !== null && $v !== ''));
+                @endphp
+                <details class="relative">
+                    <summary class="cursor-pointer list-none rounded-lg bg-blue-700 px-3 py-2 text-xs font-black text-white hover:bg-blue-800" title="Laporan lengkap dari template (bisa diedit di Word)">Laporan Word ▾</summary>
+                    <div class="absolute right-0 z-20 mt-1 w-72 rounded-lg border border-gray-200 bg-white py-1 text-sm shadow-lg">
+                        <p class="px-3 py-1 text-[11px] font-bold uppercase text-gray-500">Pilih laporan yang diunduh</p>
+                        <a href="{{ route('laporan-ikm.word') }}?{{ $wordQs(null) }}" class="block px-3 py-2 font-bold text-blue-800 hover:bg-blue-50">Bayan Group (seluruh data)</a>
+                        @foreach ($perusahaanOpsi as $kode => $nama)
+                            <a href="{{ route('laporan-ikm.word') }}?{{ $wordQs($kode) }}" class="block px-3 py-2 text-gray-800 hover:bg-blue-50">{{ $nama }}</a>
+                        @endforeach
+                    </div>
+                </details>
                 @if (\App\Support\Akses::isAdmin())
                     <a href="{{ route('laporan-template.index') }}" class="rounded-lg border border-blue-300 px-3 py-2 text-xs font-bold text-blue-800 hover:bg-blue-50">Atur template</a>
                 @endif
